@@ -11,8 +11,8 @@
 <style>
     /* Custom styling agar kalender sesuai dengan desain Zocco */
     .fc .fc-button-primary {
-        background-color: #0f172a;
-        border-color: #0f172a;
+        background-color: #ca8a04;
+        border-color: #ca8a04;
         font-weight: 700;
         text-transform: uppercase;
         font-size: 0.7rem;
@@ -20,7 +20,8 @@
     }
 
     .fc .fc-button-primary:hover {
-        background-color: #000;
+        background-color: #a16207;
+        border-color: #a16207;
     }
 
     .fc .fc-button-primary:disabled {
@@ -67,20 +68,16 @@
     }
 </style>
 
-<body class="bg-gray-50 dark:bg-gray-900 font-sans antialiased" x-data="{ sidebarOpen: false }">
-    <div class="flex h-screen overflow-hidden">
-        <div :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
-            class="fixed inset-y-0 left-0 z-50 w-64 bg-slate-900 transition-transform duration-300 transform lg:translate-x-0 lg:static lg:inset-0">
-            @include('layouts.SidebarAdmin')
-        </div>
+<body class="bg-gray-100 dark:bg-gray-900 transition-colors duration-500 ease-in-out font-poppins overflow-x-hidden"
+    x-data="{ sidebarOpen: false }">
+    <div class="flex min-h-screen lg:h-screen lg:overflow-hidden">
+        @include('layouts.SidebarAdmin')
 
-        <div x-show="sidebarOpen" @click="sidebarOpen = false" class="fixed inset-0 z-40 bg-black/50 lg:hidden"></div>
-
-        <main id="main-content" class="flex-1 p-4 md:p-8 overflow-y-auto w-full">
+        <main id="main-content" class="min-w-0 flex-1 overflow-y-auto p-4 md:p-8">
             <header class="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
                 <div class="flex items-center gap-4">
                     <button @click="sidebarOpen = true"
-                        class="p-2 bg-white dark:bg-gray-800 rounded-xl shadow-sm lg:hidden focus:outline-none">
+                        class="lg:hidden p-2 rounded-xl bg-white dark:bg-gray-800 shadow-sm border dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
                         <svg class="w-6 h-6 text-gray-600 dark:text-gray-300" fill="none" stroke="currentColor"
                             viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -88,9 +85,8 @@
                         </svg>
                     </button>
                     <div>
-                        <h1 class="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white italic">Manajemen
-                            Reservasi</h1>
-                        <p class="text-xs md:text-sm text-gray-500">Pantau dan kelola antrean meja pelanggan Anda.</p>
+                        <h1 class="text-2xl md:text-3xl font-bold text-gray-900 dark:text-gray-100">Manajemen Reservasi</h1>
+                        <p class="hidden text-sm text-gray-500 dark:text-gray-400 md:block">Pantau dan kelola antrean meja pelanggan Anda.</p>
                     </div>
                 </div>
             </header>
@@ -98,43 +94,43 @@
             {{-- Statistik --}}
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-6 mb-8">
                 <div
-                    class="bg-white dark:bg-gray-800 p-4 md:p-6 rounded-[2rem] shadow-sm border-l-4 border-blue-500 transition-all hover:shadow-md">
+                    class="bg-white dark:bg-gray-800 p-4 md:p-6 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 border-l-4 border-l-blue-500 transition-all hover:shadow-md">
                     <div class="flex flex-col">
-                        <p class="text-gray-500 text-[9px] md:text-xs uppercase font-black tracking-widest">Total
+                        <p class="text-gray-500 dark:text-gray-400 text-[9px] md:text-xs uppercase font-black tracking-widest">Total
                             Reservasi</p>
-                        <h3 class="text-xl md:text-3xl font-black dark:text-white mt-1 leading-none">
+                        <h3 class="text-xl md:text-3xl font-black text-gray-900 dark:text-gray-100 mt-1 leading-none">
                             {{ $totalCount }}
                         </h3>
                     </div>
                 </div>
 
                 <div
-                    class="bg-white dark:bg-gray-800 p-4 md:p-6 rounded-[2rem] shadow-sm border-l-4 border-yellow-500 transition-all hover:shadow-md">
+                    class="bg-white dark:bg-gray-800 p-4 md:p-6 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 border-l-4 border-l-yellow-500 transition-all hover:shadow-md">
                     <div class="flex flex-col">
-                        <p class="text-gray-500 text-[9px] md:text-xs uppercase font-black tracking-widest">Pending</p>
-                        <h3 class="text-xl md:text-3xl font-black dark:text-white mt-1 leading-none">
+                        <p class="text-gray-500 dark:text-gray-400 text-[9px] md:text-xs uppercase font-black tracking-widest">Pending</p>
+                        <h3 class="text-xl md:text-3xl font-black text-gray-900 dark:text-gray-100 mt-1 leading-none">
                             {{ $pendingCount }}
                         </h3>
                     </div>
                 </div>
 
                 <div
-                    class="bg-white dark:bg-gray-800 p-4 md:p-6 rounded-[2rem] shadow-sm border-l-4 border-green-500 transition-all hover:shadow-md">
+                    class="bg-white dark:bg-gray-800 p-4 md:p-6 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 border-l-4 border-l-green-500 transition-all hover:shadow-md">
                     <div class="flex flex-col">
-                        <p class="text-gray-500 text-[9px] md:text-xs uppercase font-black tracking-widest">Confirmed
+                        <p class="text-gray-500 dark:text-gray-400 text-[9px] md:text-xs uppercase font-black tracking-widest">Confirmed
                         </p>
-                        <h3 class="text-xl md:text-3xl font-black dark:text-white mt-1 leading-none">
+                        <h3 class="text-xl md:text-3xl font-black text-gray-900 dark:text-gray-100 mt-1 leading-none">
                             {{ $confirmedCount }}
                         </h3>
                     </div>
                 </div>
 
                 <div
-                    class="bg-white dark:bg-gray-800 p-4 md:p-6 rounded-[2rem] shadow-sm border-l-4 border-red-500 transition-all hover:shadow-md">
+                    class="bg-white dark:bg-gray-800 p-4 md:p-6 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 border-l-4 border-l-red-500 transition-all hover:shadow-md">
                     <div class="flex flex-col">
-                        <p class="text-gray-500 text-[9px] md:text-xs uppercase font-black tracking-widest">Cancelled
+                        <p class="text-gray-500 dark:text-gray-400 text-[9px] md:text-xs uppercase font-black tracking-widest">Cancelled
                         </p>
-                        <h3 class="text-xl md:text-3xl font-black dark:text-white mt-1 leading-none">
+                        <h3 class="text-xl md:text-3xl font-black text-gray-900 dark:text-gray-100 mt-1 leading-none">
                             {{ $cancelledCount }}
                         </h3>
                     </div>
@@ -144,20 +140,20 @@
             {{-- Navigasi & Filter --}}
             <div class="mb-6 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
                 <div
-                    class="flex w-full lg:w-auto bg-white dark:bg-gray-800 p-1 rounded-xl shadow-sm border dark:border-gray-700 overflow-x-auto no-scrollbar">
+                    class="flex w-full lg:w-auto bg-white dark:bg-gray-800 p-1.5 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-x-auto no-scrollbar">
                     <button id="btn-list" onclick="toggleView('list')"
-                        class="flex-1 lg:flex-none px-4 md:px-6 py-2 text-xs md:text-sm font-bold rounded-lg bg-slate-900 text-white shadow-md transition-all">Daftar</button>
+                        class="flex-1 lg:flex-none px-4 md:px-6 py-2 text-xs md:text-sm font-bold rounded-lg bg-yellow-500 text-white shadow-md transition-all">Daftar</button>
                     <button id="btn-calendar" onclick="toggleView('calendar')"
-                        class="flex-1 lg:flex-none px-4 md:px-6 py-2 text-xs md:text-sm font-bold rounded-lg text-gray-500 transition-all">Kalender</button>
+                        class="flex-1 lg:flex-none px-4 md:px-6 py-2 text-xs md:text-sm font-bold rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-all">Kalender</button>
                     <button id="btn-form" onclick="toggleView('form')"
-                        class="flex-1 lg:flex-none px-4 md:px-6 py-2 text-xs md:text-sm font-bold rounded-lg text-gray-500 transition-all whitespace-nowrap">+
+                        class="flex-1 lg:flex-none px-4 md:px-6 py-2 text-xs md:text-sm font-bold rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-all whitespace-nowrap">+
                         Tambah</button>
                 </div>
 
                 <div class="flex flex-col sm:flex-row items-center gap-3 w-full lg:w-auto">
                     <div class="relative w-full sm:w-64">
                         <input type="text" id="reservation-search" onkeyup="filterTable()" placeholder="Cari nama..."
-                            class="pl-10 pr-4 py-2 w-full rounded-xl border dark:bg-gray-800 dark:border-gray-700 dark:text-white text-sm focus:ring-2 focus:ring-yellow-600 outline-none">
+                            class="pl-10 pr-4 py-2 w-full rounded-xl border border-gray-200 bg-white dark:bg-gray-800 dark:border-gray-700 dark:text-white text-sm focus:ring-2 focus:ring-yellow-500 outline-none">
                         <svg class="w-4 h-4 absolute left-3 top-2.5 text-gray-400" fill="none" stroke="currentColor"
                             viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -165,7 +161,7 @@
                         </svg>
                     </div>
                     <select id="outlet-filter" onchange="globalFilter()"
-                        class="w-full sm:w-auto p-2 py-2 rounded-xl border dark:bg-gray-800 dark:border-gray-700 dark:text-white text-sm outline-none">
+                        class="w-full sm:w-auto p-2 py-2 rounded-xl border border-gray-200 bg-white dark:bg-gray-800 dark:border-gray-700 dark:text-white text-sm outline-none">
                         <option value="all">Semua Outlet</option>
                         @foreach ($outlets as $outlet)
                             <option value="{{ $outlet->name }}">{{ $outlet->name }}</option>
@@ -219,6 +215,9 @@
                                                 class="text-[10px] text-gray-500 uppercase truncate max-w-[100px] customer-name">
                                                 {{ $res->customer_name }}</div>
                                             <div class="text-[9px] text-blue-500">{{ $res->phone_number }}</div>
+                                            @if ($res->customer_email ?: $res->user?->email)
+                                                <div class="text-[9px] text-gray-500">{{ $res->customer_email ?: $res->user?->email }}</div>
+                                            @endif
                                             @if ($res->note)
                                                 <button
                                                     onclick="swalNote('{{ addslashes($res->note) }}', '{{ $res->customer_name }}')"
@@ -372,7 +371,7 @@
             {{-- Section Form --}}
             <section id="view-form" class="hidden max-w-5xl mx-auto">
                 <div
-                    class="bg-white dark:bg-gray-800 rounded-[2.5rem] shadow-xl p-6 md:p-8 border dark:border-gray-700">
+                    class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6 md:p-8 border border-gray-200 dark:border-gray-700">
                     <div class="mb-8 border-b dark:border-gray-700 pb-4">
                         <h3 class="text-2xl font-black text-gray-900 dark:text-white italic">
                             <i class="fas fa-plus-circle text-yellow-600 mr-2"></i>Reservasi Manual (Admin)
@@ -405,6 +404,13 @@
                                             WhatsApp</label>
                                         <input type="tel" name="phone_number" required placeholder="62812..."
                                             value="{{ old('phone_number') }}"
+                                            class="w-full p-3 rounded-2xl border dark:bg-gray-900 dark:border-gray-700 dark:text-white outline-none focus:ring-2 focus:ring-yellow-600 transition-all">
+                                    </div>
+                                    <div class="space-y-1.5 md:col-span-2">
+                                        <label
+                                            class="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-1">Email pelanggan (opsional)</label>
+                                        <input type="email" name="customer_email" placeholder="nama@email.com"
+                                            value="{{ old('customer_email') }}"
                                             class="w-full p-3 rounded-2xl border dark:bg-gray-900 dark:border-gray-700 dark:text-white outline-none focus:ring-2 focus:ring-yellow-600 transition-all">
                                     </div>
                                 </div>
@@ -568,7 +574,7 @@
 
                         <div class="flex flex-col md:flex-row gap-3 pt-6">
                             <button type="submit"
-                                class="flex-1 py-4 bg-slate-900 dark:bg-yellow-600 text-white font-black rounded-2xl shadow-lg hover:scale-[1.02] transition-all uppercase text-xs tracking-widest">
+                                class="flex-1 py-4 bg-yellow-600 hover:bg-yellow-700 text-white font-black rounded-xl shadow-md transition-all uppercase text-xs tracking-widest">
                                 <i class="fas fa-save mr-2"></i> Simpan Reservasi & Pesanan
                             </button>
                             <button type="button" onclick="toggleView('list')"
@@ -584,18 +590,18 @@
 
     <div id="modalDetail"
         class="fixed inset-0 z-[99] hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-[#0f172a] border border-white/10 w-full max-w-2xl rounded-[2rem] overflow-hidden shadow-2xl">
-            <div class="p-6 border-b border-white/5 flex justify-between items-center bg-white/[0.02]">
-                <h3 class="text-xl font-playfair italic text-white">Detail Pesanan Menu</h3>
-                <button onclick="closeModal()" class="text-gray-400 hover:text-white text-2xl">&times;</button>
+        <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 w-full max-w-2xl rounded-2xl overflow-hidden shadow-2xl">
+            <div class="p-6 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center bg-gray-50 dark:bg-gray-700/50">
+                <h3 class="text-xl font-playfair italic text-gray-900 dark:text-gray-100">Detail Pesanan Menu</h3>
+                <button onclick="closeModal()" class="text-gray-500 hover:text-gray-900 dark:hover:text-white text-2xl">&times;</button>
             </div>
             <div class="p-6">
                 <div id="detailContent" class="space-y-4 max-h-[60vh] overflow-y-auto custom-scrollbar">
                 </div>
             </div>
-            <div class="p-6 border-t border-white/5 bg-white/[0.02] text-right">
+            <div class="p-6 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700/50 text-right">
                 <button onclick="closeModal()"
-                    class="px-6 py-2 bg-gray-700 text-white rounded-xl text-xs font-bold uppercase">Tutup</button>
+                    class="px-6 py-2 bg-yellow-600 hover:bg-yellow-700 text-white rounded-xl text-xs font-bold uppercase">Tutup</button>
             </div>
         </div>
     </div>
@@ -626,7 +632,7 @@
             </div>
         `,
                 confirmButtonText: 'Tutup',
-                confirmButtonColor: '#0f172a',
+                confirmButtonColor: '#ca8a04',
                 customClass: {
                     popup: 'rounded-3xl',
                     confirmButton: 'rounded-xl px-10 py-2.5 text-sm font-bold'
@@ -962,7 +968,7 @@
                         title: '<span class="text-lg font-black tracking-tight">DETAIL RESERVASI</span>',
                         html: content,
                         confirmButtonText: 'Tutup',
-                        confirmButtonColor: '#0f172a',
+                        confirmButtonColor: '#ca8a04',
                         width: '450px',
                         customClass: {
                             popup: 'rounded-3xl'
@@ -1141,6 +1147,14 @@
                     showConfirmButton: false
                 });
             @endif
+            @if (session('email_warning'))
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Reservasi tersimpan',
+                    text: "{{ session('email_warning') }}",
+                    confirmButtonColor: '#ca8a04',
+                });
+            @endif
 
             @if ($errors->any())
                 Swal.fire({
@@ -1165,13 +1179,13 @@
 
             Object.keys(buttons).forEach(key => {
                 const btn = document.getElementById(buttons[key]);
-                btn.classList.remove('bg-slate-900', 'text-white', 'shadow-md');
-                btn.classList.add('text-gray-500');
+                btn.classList.remove('bg-yellow-500', 'text-white', 'shadow-md');
+                btn.classList.add('text-gray-600', 'dark:text-gray-300');
             });
 
             const activeBtn = document.getElementById(buttons[view]);
-            activeBtn.classList.add('bg-slate-900', 'text-white', 'shadow-md');
-            activeBtn.classList.remove('text-gray-500');
+            activeBtn.classList.add('bg-yellow-500', 'text-white', 'shadow-md');
+            activeBtn.classList.remove('text-gray-600', 'dark:text-gray-300');
 
             if (view === 'calendar' && calendarInstance) {
                 setTimeout(() => {

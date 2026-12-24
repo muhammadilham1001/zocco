@@ -7,9 +7,9 @@
 {{-- Tambahkan Alpine.js jika belum ada di HeadAdmin --}}
 <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
 
-<body class="bg-gray-100 dark:bg-gray-900 transition-colors duration-500 font-poppins overflow-hidden">
+<body class="bg-gray-100 dark:bg-gray-900 transition-colors duration-500 font-poppins overflow-x-hidden">
 
-    <div class="flex h-screen overflow-hidden">
+    <div class="flex min-h-screen lg:h-screen lg:overflow-hidden">
 
         {{-- SIDEBAR CONTAINER (Hanya satu kali pemanggilan) --}}
         <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
@@ -22,7 +22,7 @@
             class="fixed inset-0 z-[190] bg-black/60 backdrop-blur-sm lg:hidden" x-transition:opacity></div>
 
         {{-- MAIN CONTENT AREA --}}
-        <main class="flex-1 flex flex-col min-w-0 overflow-hidden relative">
+        <main class="flex min-w-0 flex-1 flex-col relative lg:overflow-hidden">
             <div class="flex-1 p-4 md:p-8 overflow-y-auto">
 
                 {{-- Header responsif --}}

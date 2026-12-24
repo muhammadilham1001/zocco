@@ -11,17 +11,21 @@ class ReservationNotification extends Mailable
 {
     use Queueable, SerializesModels;
 
-public $reservation;
-public $role;
+    public function __construct(
+        public Reservation $reservation,
+        public string $role = 'user',
+        public string $event = 'status_changed',
+    ) {}
 
-public function __construct($reservation, $role = 'user')
-{
-    $this->reservation = $reservation;
-    $this->role = $role;
-}
-    public function build()
+    public function build(): static
     {
-        return $this->subject('Konfirmasi Reservasi Baru - Zocco Coffee')
-                    ->view('emails.reservation_notification');
+        $subject = match ($this->event) {
+            'created' => 'Reservasi baru - Zocco Coffee',
+            'payment_changed' => 'Pembaruan pembayaran reservasi - Zocco Coffee',
+            'cancelled' => 'Reservasi dibatalkan - Zocco Coffee',
+            default => 'Pembaruan status reservasi - Zocco Coffee',
+        };
+
+        return $this->subject($subject)->view('emails.reservation_notification');
     }
 }

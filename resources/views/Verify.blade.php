@@ -12,6 +12,7 @@
         href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Poppins:wght@300;400;600&display=swap"
         rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{{ asset('css/responsive.css') }}">
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
         .font-serif {
@@ -55,22 +56,31 @@
 
         /* Gaya khusus untuk input OTP agar terlihat renggang */
         .otp-input {
-            letter-spacing: 1.5rem;
+            letter-spacing: 0.75rem;
             text-align: center;
-            padding-left: 2rem;
-            font-size: 1.5rem;
+            padding-left: 1rem;
+            font-size: 1.25rem;
+        }
+
+        @media (min-width: 640px) {
+            .otp-input {
+                letter-spacing: 1.5rem;
+                padding-left: 2rem;
+                font-size: 1.5rem;
+            }
         }
     </style>
+    @include('layouts.UserTypography')
 </head>
 
-<body class="bg-slate-dark flex items-center justify-center min-h-screen p-4 relative overflow-hidden">
+<body class="bg-slate-dark flex items-start sm:items-center justify-center min-h-screen p-4 relative overflow-x-hidden overflow-y-auto">
 
     {{-- Efek Dekorasi Background --}}
-    <div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-yellow-600/10 rounded-full blur-[120px]"></div>
-    <div class="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-blue-600/5 rounded-full blur-[120px]"></div>
+    <div class="absolute top-[-10%] left-0 w-[40%] h-[40%] bg-yellow-600/10 rounded-full blur-[120px]"></div>
+    <div class="absolute bottom-[-10%] right-0 w-[40%] h-[40%] bg-blue-600/5 rounded-full blur-[120px]"></div>
 
     <main
-        class="w-full max-w-4xl glass-effect rounded-[2.5rem] overflow-hidden shadow-2xl flex flex-col md:flex-row min-h-[550px] z-10">
+        class="my-auto w-full max-w-4xl glass-effect rounded-[2rem] sm:rounded-[2.5rem] overflow-hidden shadow-2xl flex flex-col md:flex-row min-h-[550px] z-10">
 
         {{-- Sisi Kiri: Visual --}}
         <div
@@ -127,12 +137,12 @@
                         <i data-lucide="shield-check"
                             class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500"></i>
                         <input type="text" name="otp" placeholder="000000" maxlength="6" required
-                            class="input-zocco otp-input w-full py-5 rounded-xl text-white font-bold tracking-[0.8em]">
+                            class="input-zocco otp-input w-full py-4 sm:py-5 rounded-xl text-white font-bold tracking-[0.8em]">
                     </div>
                 </div>
 
                 <button type="submit"
-                    class="bg-yellow-zocco hover:bg-yellow-700 text-white w-full py-4 rounded-xl font-bold text-xs uppercase tracking-[0.2em] transition-all transform active:scale-95 shadow-xl shadow-yellow-900/20 mt-4">
+                    class="bg-yellow-zocco hover:bg-yellow-700 text-white w-full py-3 sm:py-4 rounded-xl font-bold text-[10px] sm:text-xs uppercase tracking-[0.15em] sm:tracking-[0.2em] transition-all transform active:scale-95 shadow-xl shadow-yellow-900/20 mt-4">
                     Konfirmasi Kode
                 </button>
             </form>

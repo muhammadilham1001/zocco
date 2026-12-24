@@ -163,17 +163,35 @@
 
             <div class="content">
                 @if ($role == 'admin')
-                    <div class="role-badge badge-admin">Notifikasi Internal Admin</div>
+                    <div class="role-badge badge-admin">Notifikasi Outlet</div>
                     <p class="greeting">Halo Tim {{ $reservation->outlet->name }},</p>
-                    <p>Ada pesanan reservasi baru yang memerlukan perhatian Anda. Mohon segera periksa ketersediaan
-                        meja.</p>
                 @else
-                    <div class="role-badge badge-user">Konfirmasi Reservasi</div>
+                    <div class="role-badge badge-user">
+                        {{ $event == 'payment_changed' ? 'Pembaruan Pembayaran' : 'Notifikasi Reservasi' }}
+                    </div>
                     <p class="greeting">Halo, {{ $reservation->customer_name }} 👋</p>
                 @endif
 
+                @if ($event == 'created')
+                    @if ($role == 'admin')
+                        <p>Ada reservasi baru yang memerlukan perhatian Anda. Mohon periksa detail pemesanannya.</p>
+                    @else
+                        <p>Permintaan reservasi Anda sudah diterima. Kami akan mengabari Anda setelah statusnya diperbarui.</p>
+                    @endif
+                @elseif ($event == 'payment_changed')
+                    <p>Status pembayaran uang muka reservasi Anda telah diperbarui.</p>
+                @elseif ($event == 'cancelled')
+                    <p>Pelanggan membatalkan reservasi ini. Mohon perbarui persiapan outlet.</p>
+                @else
+                    <p>Status reservasi Anda telah diperbarui.</p>
+                @endif
+
                 {{-- PESAN DINAMIS BERDASARKAN STATUS --}}
-                @if ($reservation->status == 'confirmed')
+                @if ($event == 'payment_changed')
+                    <div class="status-hero {{ $reservation->payment_status == 'paid' ? 'status-confirmed' : 'status-pending' }}">
+                        Pembayaran: <strong>{{ $reservation->payment_status == 'paid' ? 'LUNAS' : ucfirst($reservation->payment_status) }}</strong>
+                    </div>
+                @elseif ($reservation->status == 'confirmed')
                     <div class="status-hero status-confirmed">
                         ✨ Reservasi telah <strong>DIKONFIRMASI</strong>.
                     </div>
@@ -210,6 +228,12 @@
                             <span class="detail-label">No. Telepon</span>
                             <span class="detail-value">{{ $reservation->phone_number }}</span>
                         </div>
+                        @if ($reservation->customer_email ?: $reservation->user?->email)
+                            <div class="detail-item">
+                                <span class="detail-label">Email</span>
+                                <span class="detail-value">{{ $reservation->customer_email ?: $reservation->user?->email }}</span>
+                            </div>
+                        @endif
                     @endif
 
                     <div class="detail-item">

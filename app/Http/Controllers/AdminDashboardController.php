@@ -30,12 +30,15 @@ class AdminDashboardController extends Controller
 
         // 3. LOGIKA GRAFIK PER BULAN
         // Mengambil jumlah reservasi per bulan untuk tahun berjalan
-        $reservationsByMonth = Reservation::select(
-                DB::raw('MONTH(reservation_date) as bulan'),
-                DB::raw('COUNT(*) as total')
-            )
-            ->whereYear('reservation_date', date('Y'))
-            ->groupBy('bulan')
+        $monthExpression = DB::connection()->getDriverName() === 'sqlite'
+            ? "CAST(strftime('%m', reservation_date) AS INTEGER)"
+            : 'MONTH(reservation_date)';
+        $reservationsByMonth = Reservation::selectRaw("{$monthExpression} as bulan, COUNT(*) as total")
+            ->whereBetween('reservation_date', [
+                now()->startOfYear()->toDateString(),
+                now()->endOfYear()->toDateString(),
+            ])
+            ->groupByRaw($monthExpression)
             ->orderBy('bulan')
             ->get();
 

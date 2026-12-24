@@ -11,6 +11,7 @@
         href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@300;400;500;600&display=swap"
         rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{{ asset('css/responsive.css') }}">
     <style>
         .dark-mode {
             background-color: #1a202c;
@@ -58,11 +59,11 @@
     </style>
 </head>
 
-<body class="bg-gray-100 dark:bg-gray-900 transition-colors duration-500 ease-in-out font-poppins">
-    <div class="flex h-screen">
+<body class="bg-gray-100 dark:bg-gray-900 transition-colors duration-500 ease-in-out font-poppins overflow-x-hidden">
+    <div class="flex min-h-screen lg:h-screen">
         @include('SidebarDashboard')
 
-        <main id="main-content" class="flex-1 p-8 overflow-y-auto">
+        <main id="main-content" class="min-w-0 flex-1 p-4 md:p-8 overflow-y-auto">
             @yield('content')
         </main>
     </div>

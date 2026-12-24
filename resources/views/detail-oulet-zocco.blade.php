@@ -9,9 +9,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Poppins:wght@200;300;400;500;600&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Poppins:wght@200;300;400;500;600&display=swap"
         rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{{ asset('css/responsive.css') }}">
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 
     <style>
@@ -27,8 +28,17 @@
             scroll-behavior: smooth;
         }
 
+        .menu-display-font {
+            font-family: 'Montserrat', sans-serif;
+        }
+
         .hero-mask {
             background: linear-gradient(to top, #0f172a 5%, rgba(15, 23, 42, 0.3) 50%, rgba(15, 23, 42, 0.1) 100%);
+        }
+
+        .hero-location {
+            color: #f8fafc;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
         }
 
         [x-cloak] {
@@ -51,6 +61,7 @@
             animation: float 4s ease-in-out infinite;
         }
     </style>
+    @include('layouts.UserTypography')
 </head>
 
 <body class="bg-[#fcfaf7] dark:bg-slate-950 transition-colors duration-500" x-data="{
@@ -61,21 +72,21 @@
     @scroll.window="scrolled = (window.pageYOffset > 50)" :class="{ 'dark': darkMode }">
 
     {{-- NAVIGATION --}}
-    <nav class="fixed w-full z-[100] transition-all duration-300 px-6 py-4"
+    <nav class="fixed w-full z-[100] transition-all duration-300 px-3 sm:px-6 py-3 sm:py-4"
         :class="scrolled ? 'top-0 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md shadow-lg py-3' : 'top-4'">
         <div
-            class="max-w-7xl mx-auto flex justify-between items-center bg-white dark:bg-slate-900 rounded-2xl px-6 py-3 shadow-sm border border-gray-100 dark:border-slate-800">
-            <div class="flex items-center gap-4">
+            class="max-w-7xl mx-auto flex justify-between items-center gap-2 bg-white dark:bg-slate-900 rounded-2xl px-3 sm:px-6 py-2.5 sm:py-3 shadow-sm border border-gray-100 dark:border-slate-800">
+            <div class="flex min-w-0 items-center gap-2 sm:gap-4">
                 {{-- LOGO DINAMIS --}}
                 @if ($outlet->logo)
                     <img src="{{ asset('storage/' . $outlet->logo) }}" class="w-10 h-10 object-contain"
                         alt="Logo {{ $outlet->name }}">
                 @else
                     <div
-                        class="w-10 h-10 bg-yellow-600 rounded-lg flex items-center justify-center text-white font-bold text-xl">
+                        class="w-9 h-9 sm:w-10 sm:h-10 flex-shrink-0 bg-yellow-600 rounded-lg flex items-center justify-center text-white font-bold text-lg sm:text-xl">
                         Z</div>
                 @endif
-                <span class="font-serif font-bold text-xl tracking-tight dark:text-white">{{ $outlet->name }}.</span>
+                <span class="truncate font-serif font-bold text-base sm:text-xl tracking-tight dark:text-white">{{ $outlet->name }}.</span>
             </div>
 
             <div
@@ -85,7 +96,7 @@
                 <a href="#footer" class="hover:text-yellow-600 transition">Contact</a>
             </div>
 
-            <div class="flex items-center gap-3">
+            <div class="flex flex-shrink-0 items-center gap-2 sm:gap-3">
                 {{-- <button @click="darkMode = !darkMode"
                     class="p-2 hover:bg-gray-100 dark:hover:bg-slate-800 rounded-full transition text-yellow-600">
                     <svg x-show="!darkMode" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -98,9 +109,9 @@
                             stroke-width="2" />
                     </svg>
                 </button> --}}
-                <div class="h-4 w-[1px] bg-gray-200"></div>
+                <div class="hidden sm:block h-4 w-[1px] bg-gray-200"></div>
                 <a href="{{ route('user.reservation') }}"
-                    class="bg-slate-900 dark:bg-yellow-600 text-white px-5 py-2 rounded-xl text-xs font-bold hover:scale-105 transition active:scale-95">RESERVATION
+                    class="bg-slate-900 dark:bg-yellow-600 text-white px-3 sm:px-5 py-2 sm:py-2.5 rounded-lg sm:rounded-xl text-[9px] sm:text-xs font-bold tracking-wide whitespace-nowrap hover:scale-105 transition active:scale-95">RESERVATION
                 </a>
             </div>
         </div>
@@ -126,14 +137,14 @@
                 <span class="text-white text-[10px] font-bold tracking-widest uppercase">Open Now •
                     {{ $outlet->city }}</span>
             </div>
-            <h1 class="text-6xl md:text-9xl text-white font-bold tracking-tighter mb-4 italic uppercase">
+            <h1 class="text-4xl sm:text-6xl md:text-9xl text-white font-bold tracking-tighter mb-4 italic uppercase break-words">
                 {{ $outlet->name }}</h1>
-            <p class="text-white/70 text-lg md:text-xl font-light tracking-wide max-w-2xl mx-auto mb-12 italic">
+            <p class="hero-location text-base sm:text-lg md:text-xl font-light tracking-wide max-w-2xl mx-auto mb-8 sm:mb-12 italic">
                 {{ $outlet->city }}
             </p>
             <div class="flex justify-center">
                 <a href="#menu-section"
-                    class="group relative px-10 py-4 overflow-hidden rounded-full bg-yellow-600 text-white font-bold transition-all shadow-2xl shadow-yellow-600/20">
+                    class="group relative px-6 sm:px-10 py-3 sm:py-4 text-sm sm:text-base overflow-hidden rounded-full bg-yellow-600 text-white font-bold transition-all shadow-2xl shadow-yellow-600/20">
                     <span class="relative z-10">EXPLORE MENU</span>
                     <div
                         class="absolute inset-0 bg-white translate-y-[101%] group-hover:translate-y-0 transition-transform duration-300">
@@ -147,57 +158,58 @@
     </section>
 
     {{-- MENU SECTION --}}
-    <main id="menu-section" class="max-w-7xl mx-auto px-6 py-32">
-        <div class="flex flex-col md:flex-row md:items-end justify-between mb-20 gap-8">
+    <main id="menu-section" class="max-w-7xl mx-auto px-4 sm:px-6 py-16 md:py-32">
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 md:mb-20 gap-8">
             <div class="max-w-md">
-                <h2 class="text-5xl font-bold dark:text-white mb-4 italic">Crafted Selection</h2>
+                <h2 class="menu-display-font text-3xl sm:text-4xl md:text-5xl font-bold dark:text-white mb-4">Crafted Selection</h2>
                 <p class="text-gray-500 dark:text-gray-400">Pilihan menu terbaik kami untuk melengkapi momen spesial
                     Anda di <strong>{{ $outlet->name }}</strong>.</p>
             </div>
 
             {{-- KATEGORI FILTER --}}
-            <div
-                class="flex flex-wrap gap-2 p-1.5 bg-white dark:bg-slate-900 border dark:border-slate-800 rounded-2xl shadow-sm">
+            <div class="flex flex-wrap gap-2" role="group" aria-label="Filter kategori menu">
                 <button @click="activeCategory = 'all'"
-                    :class="activeCategory === 'all' ? 'bg-yellow-600 text-white shadow-md' :
-                        'text-gray-500 hover:bg-gray-50 dark:hover:bg-slate-800'"
-                    class="px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all">ALL</button>
+                    :aria-pressed="activeCategory === 'all'"
+                    :class="activeCategory === 'all' ? 'border-[#d89a17] bg-[#d89a17] text-[#101b2d]' :
+                        'border-white/10 bg-[#16243a] text-[#aab3c1] hover:border-[#d89a17] hover:text-[#f0c767]'"
+                    class="rounded-full border px-4 py-2 text-[10px] font-bold uppercase tracking-[0.12em] transition-all sm:px-5 sm:py-2.5">ALL</button>
                 @foreach ($categories as $cat)
                     <button @click="activeCategory = '{{ $cat->name }}'"
-                        :class="activeCategory === '{{ $cat->name }}' ? 'bg-yellow-600 text-white shadow-md' :
-                            'text-gray-500 hover:bg-gray-50 dark:hover:bg-slate-800'"
-                        class="px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all uppercase">{{ $cat->name }}</button>
+                        :aria-pressed="activeCategory === '{{ $cat->name }}'"
+                        :class="activeCategory === '{{ $cat->name }}' ? 'border-[#d89a17] bg-[#d89a17] text-[#101b2d]' :
+                            'border-white/10 bg-[#16243a] text-[#aab3c1] hover:border-[#d89a17] hover:text-[#f0c767]'"
+                        class="rounded-full border px-4 py-2 text-[10px] font-bold uppercase tracking-[0.12em] transition-all sm:px-5 sm:py-2.5">{{ $cat->name }}</button>
                 @endforeach
             </div>
         </div>
 
         {{-- GRID MENU --}}
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+        <div class="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3 lg:gap-10">
             {{-- Tambahkan ->take(6) setelah variabel $menus --}}
             @forelse($menus->take(6) as $menu)
                 <div x-show="activeCategory === 'all' || activeCategory === '{{ $menu->category->name ?? '' }}'"
                     x-transition
-                    class="group bg-white dark:bg-slate-900 rounded-[2.5rem] p-4 shadow-sm hover:shadow-2xl transition-all duration-500 border border-gray-100 dark:border-slate-800"
+                    class="group overflow-hidden rounded-[1.25rem] border border-gray-100 bg-white p-2 shadow-sm transition-all duration-500 hover:shadow-2xl dark:border-slate-800 dark:bg-slate-900 sm:rounded-[2rem] sm:p-4"
                     x-cloak>
 
                     {{-- Isi konten menu tetap sama --}}
-                    <div class="relative h-72 rounded-[2rem] overflow-hidden mb-6">
+                    <div class="relative mb-3 h-32 overflow-hidden rounded-xl sm:mb-6 sm:h-56 sm:rounded-[1.5rem] lg:h-72">
                         <img src="{{ asset('storage/' . $menu->image_url) }}"
                             class="w-full h-full object-cover group-hover:scale-110 transition duration-700"
                             onerror="this.src='https://via.placeholder.com/600x600?text=Menu+Zocco'">
                         <div
-                            class="absolute top-4 right-4 bg-white/90 backdrop-blur px-4 py-1.5 rounded-full text-[10px] font-black text-yellow-700 uppercase italic shadow-sm">
+                            class="absolute right-2 top-2 rounded-full bg-[#101b2d]/90 px-2.5 py-1 text-[8px] font-bold uppercase tracking-wide text-[#f0c767] shadow-sm backdrop-blur sm:right-4 sm:top-4 sm:px-4 sm:py-1.5 sm:text-[10px]">
                             {{ $menu->category->name ?? 'Zocco' }}
                         </div>
                     </div>
-                    <div class="px-4 pb-4">
-                        <div class="flex justify-between items-start mb-2">
-                            <h3 class="text-2xl font-bold dark:text-white leading-tight pr-4">{{ $menu->name }}</h3>
+                    <div class="px-1 pb-1 sm:px-4 sm:pb-4">
+                        <div class="mb-2 flex flex-col items-start gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
+                            <h3 class="menu-display-font text-sm font-bold leading-tight dark:text-white sm:pr-4 sm:text-xl lg:text-2xl">{{ $menu->name }}</h3>
                             <span
-                                class="text-xl font-serif italic text-yellow-600 whitespace-nowrap">Rp{{ number_format($menu->price / 1000, 0) }}k</span>
+                                class="menu-display-font whitespace-nowrap text-xs font-bold text-yellow-600 sm:text-lg">Rp{{ number_format($menu->price / 1000, 0) }}k</span>
                         </div>
                         <p
-                            class="text-gray-400 text-xs leading-relaxed mb-6 font-light italic break-words line-clamp-2">
+                            class="mb-2 line-clamp-2 break-words text-[10px] font-light italic leading-relaxed text-gray-400 sm:mb-6 sm:text-xs">
                             {{ $menu->description ?? 'Nikmati sensasi rasa unik yang diracik khusus untuk menemani harimu di Zocco Coffee.' }}
                         </p>
                     </div>
@@ -209,7 +221,7 @@
 
         <div class="mt-20 flex justify-center">
             <a href="{{ route('DetailMenu', $outlet->id) }}"
-                class="group flex items-center gap-4 bg-slate-900 dark:bg-yellow-600 text-white px-12 py-5 rounded-full font-black text-sm tracking-[0.2em] uppercase hover:scale-105 transition-all shadow-2xl hover:shadow-yellow-600/20">
+                class="group flex items-center gap-2 sm:gap-4 bg-slate-900 dark:bg-yellow-600 text-white px-5 sm:px-12 py-3 sm:py-5 rounded-full font-black text-xs sm:text-sm tracking-[0.1em] sm:tracking-[0.2em] uppercase hover:scale-105 transition-all shadow-2xl hover:shadow-yellow-600/20">
                 <span>Tampilkan Semua Menu</span>
                 <svg class="w-5 h-5 group-hover:translate-x-2 transition-transform" fill="none" stroke="currentColor"
                     viewBox="0 0 24 24">

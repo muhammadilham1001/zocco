@@ -9,11 +9,11 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <body class="bg-gray-100 dark:bg-gray-900 transition-colors duration-500 ease-in-out font-poppins">
-    <div class="flex h-screen overflow-hidden">
+    <div class="flex min-h-screen lg:h-screen lg:overflow-hidden">
 
         @include('layouts.SidebarAdmin')
 
-        <main id="main-content" class="flex-1 p-4 md:p-8 overflow-y-auto">
+        <main id="main-content" class="min-w-0 flex-1 p-4 md:p-8 overflow-y-auto">
             <header class="flex items-center justify-between mb-8">
                 <div class="flex items-center space-x-4">
                     <button @click="sidebarOpen = true"

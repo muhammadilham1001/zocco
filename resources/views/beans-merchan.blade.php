@@ -24,7 +24,10 @@
 
     get filteredBeans() {
         return this.beans.filter(bean => {
-            return bean.name.toLowerCase().includes(this.searchQuery.toLowerCase());
+            const search = this.searchQuery.toLowerCase();
+            return bean.name.toLowerCase().includes(search)
+                || bean.origin.toLowerCase().includes(search)
+                || (bean.category || '').toLowerCase().includes(search);
         });
     },
 
@@ -38,7 +41,7 @@
 
     openAddBean() {
         this.editMode = false;
-        this.formData = { id: '', name: '', origin: '', price: '', stock: '', image_path: '', outlet_id: '' };
+        this.formData = { id: '', name: '', origin: '', price: '', stock: '', category: '', image_path: '', outlet_id: '' };
         this.actionUrl = '{{ route('beans.store') }}';
         this.showModalBean = true;
     },
@@ -48,6 +51,7 @@
             id: bean.id,
             name: bean.name,
             origin: bean.origin,
+            category: bean.category || '',
             price: bean.price_250g,
             stock: bean.global_stock_kg,
             outlet_id: bean.outlets.length > 0 ? bean.outlets[0].id : '',
@@ -126,22 +130,22 @@
         @endif
     });">
 
-    <div class="flex h-screen overflow-hidden">
+    <div class="flex min-h-screen lg:h-screen lg:overflow-hidden">
         <div :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
-            class="fixed inset-y-0 left-0 z-50 w-64 bg-white dark:bg-gray-800 transition-transform duration-300 transform md:relative md:translate-x-0">
+            class="fixed inset-y-0 left-0 z-50 w-64 bg-white dark:bg-gray-800 transition-transform duration-300 transform lg:relative lg:translate-x-0">
             @include('layouts.SidebarAdmin')
         </div>
 
-        <div x-show="sidebarOpen" @click="sidebarOpen = false" class="fixed inset-0 z-40 bg-black/50 md:hidden"
+        <div x-show="sidebarOpen" @click="sidebarOpen = false" class="fixed inset-0 z-40 bg-black/50 lg:hidden"
             x-transition:enter="transition opacity-ease-out duration-300" x-transition:enter-start="opacity-0"
             x-transition:enter-end="opacity-100" x-transition:leave="transition opacity-ease-in duration-300"
             x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0">
         </div>
 
-        <main class="flex-1 overflow-y-auto p-4 md:p-8">
+        <main class="min-w-0 flex-1 overflow-y-auto p-4 md:p-8">
 
-            <div class="flex items-center md:hidden mb-6">
-                <button @click="sidebarOpen = true" class="p-2 text-gray-600 dark:text-gray-300 focus:outline-none">
+            <div class="mb-6 flex items-center lg:hidden">
+                <button @click="sidebarOpen = true" class="p-2 text-gray-600 dark:text-gray-300 focus:outline-none lg:hidden">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M4 6h16M4 12h16M4 18h16"></path>
@@ -207,6 +211,7 @@
                                 <tr class="text-gray-500 dark:text-gray-400 text-xs uppercase font-bold">
                                     <th class="px-6 py-4">Gambar</th>
                                     <th class="px-6 py-4">Nama & Outlet</th>
+                                    <th class="px-6 py-4">Kategori</th>
                                     <th class="px-6 py-4">Harga</th>
                                     <th class="px-6 py-4">Stok</th>
                                     <th class="px-6 py-4">Aksi</th>
@@ -233,6 +238,9 @@
                                                         x-text="o.name"></span>
                                                 </template>
                                             </div>
+                                        </td>
+                                        <td class="px-6 py-4 text-gray-500 dark:text-gray-400 text-sm">
+                                            <span x-text="bean.category || 'Belum dikategorikan'"></span>
                                         </td>
                                         <td class="px-6 py-4 text-gray-600 dark:text-gray-300 text-sm font-bold">Rp
                                             <span
@@ -351,6 +359,9 @@
                         <input type="text" name="origin" x-model="formData.origin" placeholder="Asal (Origin)"
                             class="w-full bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-xl p-3 border border-gray-300 dark:border-gray-600 focus:ring-2 focus:ring-yellow-500"
                             required>
+                        <input type="text" name="category" x-model="formData.category" placeholder="Kategori (contoh: Arabika)"
+                            class="w-full bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-xl p-3 border border-gray-300 dark:border-gray-600 focus:ring-2 focus:ring-yellow-500"
+                            maxlength="100" required>
                         <div class="grid grid-cols-2 gap-4">
                             <div>
                                 <label class="text-xs font-black uppercase text-gray-400 mb-1 block">Harga

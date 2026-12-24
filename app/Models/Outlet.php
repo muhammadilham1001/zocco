@@ -24,7 +24,8 @@ class Outlet extends Model
     protected $fillable = [
         'id', 
         'name', 
-        'city', 
+        'code',
+        'city',
         'email',
         'image', 
         'logo',
@@ -70,6 +71,18 @@ class Outlet extends Model
     public function reservations(): HasMany
     {
         return $this->hasMany(Reservation::class, 'outlet_id', 'id');
+    }
+
+    public function employees(): HasMany
+    {
+        return $this->hasMany(Employee::class, 'outlet_id', 'id');
+    }
+
+    public function supportsVipRoom(): bool
+    {
+        $name = mb_strtolower($this->name);
+
+        return str_contains($name, 'elpico') || str_contains($name, 'heritage');
     }
 
     /**

@@ -74,28 +74,28 @@
         @endif
     })">
 
-    <div class="flex h-screen overflow-hidden">
+    <div class="flex min-h-screen lg:h-screen lg:overflow-hidden">
         {{-- SIDEBAR --}}
         <div :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
-            class="fixed inset-y-0 left-0 z-50 w-64 bg-white dark:bg-gray-800 transition-transform duration-300 transform md:relative md:translate-x-0 border-r dark:border-gray-700">
+            class="fixed inset-y-0 left-0 z-50 w-64 bg-white dark:bg-gray-800 transition-transform duration-300 transform lg:relative lg:translate-x-0 border-r dark:border-gray-700">
             @include('layouts.SidebarAdmin')
         </div>
 
         {{-- OVERLAY MOBILE --}}
-        <div x-show="sidebarOpen" @click="sidebarOpen = false" class="fixed inset-0 z-40 bg-black/50 md:hidden"
+        <div x-show="sidebarOpen" @click="sidebarOpen = false" class="fixed inset-0 z-40 bg-black/50 lg:hidden"
             x-transition:enter="transition opacity-ease-out duration-300" x-transition:enter-start="opacity-0"
             x-transition:enter-end="opacity-100" x-transition:leave="transition opacity-ease-in duration-300"
             x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" x-cloak>
         </div>
 
-        <main class="flex-1 overflow-y-auto p-4 md:p-8">
+        <main class="min-w-0 flex-1 overflow-y-auto p-4 md:p-8">
 
             {{-- HEADER DENGAN TOGGLE HAMBURGER INTEGRATED --}}
             <header class="flex flex-col md:flex-row items-start md:items-center justify-between mb-8 gap-4">
                 <div class="flex items-center gap-4">
                     {{-- TOMBOL HAMBURGER (Hanya muncul di Mobile) --}}
                     <button @click="sidebarOpen = true"
-                        class="md:hidden p-2 bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 border dark:border-gray-700 rounded-lg shadow-sm focus:outline-none">
+                        class="lg:hidden p-2 bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 border dark:border-gray-700 rounded-lg shadow-sm focus:outline-none">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M4 6h16M4 12h16M4 18h16"></path>

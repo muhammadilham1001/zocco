@@ -7,6 +7,7 @@
     <title>Zocco</title>
     <link rel="icon" type="image/png" href="{{ asset('icon.png') }}">
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{{ asset('css/responsive.css') }}">
     <link
         href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Poppins:wght@300;400;500;600&display=swap"
         rel="stylesheet">
@@ -98,52 +99,58 @@
             background: rgba(15, 23, 42, 0.6);
         }
     </style>
+    @include('layouts.UserTypography')
 </head>
 
-<body class="p-4 md:p-10 custom-scrollbar">
+<body class="p-4 md:p-8 custom-scrollbar">
 
-    <div class="max-w-[1400px] mx-auto">
-        <header
-            class="flex flex-col md:flex-row justify-between items-center mb-12 gap-6 bg-white/5 p-6 rounded-[2.5rem] glass-card">
-            <div class="text-center md:text-left">
-                <h1 class="text-4xl md:text-5xl font-playfair font-bold italic tracking-tight">Zocco <span
+    <div class="max-w-7xl mx-auto">
+        <header class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4 pb-5 border-b border-white/10">
+            <div class="text-left">
+                <h1 class="text-3xl md:text-4xl font-playfair font-bold tracking-tight">Zocco <span
                         class="text-[var(--yellow-zocco)]">Reservation</span></h1>
-                <p class="text-[var(--text-gray)] text-[11px] tracking-[0.5em] uppercase mt-2">Exclusive Booking
-                    Experience</p>
+                <p class="text-[var(--text-gray)] text-sm mt-1">Isi detail berikut untuk memesan meja.</p>
             </div>
             <a href="/dashboard"
-                class="group flex items-center gap-3 px-8 py-3 rounded-2xl glass-card text-xs font-bold uppercase tracking-widest hover:bg-white/10 transition-all">
+                class="group flex items-center gap-2 px-4 py-2.5 rounded-xl border border-white/10 text-sm font-medium hover:bg-white/5 transition-all">
                 <i
                     class="fas fa-arrow-left text-[var(--yellow-zocco)] group-hover:-translate-x-1 transition-transform"></i>
-                Kembali ke Menu Utama
+                Kembali
             </a>
         </header>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-            <div class="lg:col-span-4 space-y-6">
-                <div class="glass-card rounded-[2.5rem] p-8 relative overflow-hidden">
-                    <div class="absolute top-0 right-0 p-8 opacity-10">
-                        <i class="fas fa-calendar-alt text-6xl text-white"></i>
-                    </div>
-
-                    <h2 class="text-2xl font-playfair italic mb-8 flex items-center gap-3">
-                        <span
-                            class="w-8 h-8 bg-[var(--yellow-zocco)] rounded-full flex items-center justify-center text-white text-sm not-italic font-bold">1</span>
-                        Detail Reservasi
+            <div class="lg:col-span-5 space-y-6">
+                <div class="glass-card rounded-2xl p-5 md:p-7">
+                    <h2 id="reservationStepHeading" class="text-xl font-semibold mb-5">
+                        Detail reservasi
                     </h2>
 
                     <form action="{{ route('user.reservation.store') }}" method="POST" enctype="multipart/form-data"
-                        class="space-y-6" id="mainReservationForm" onsubmit="return validateForm(event)">
+                        class="space-y-5" id="mainReservationForm" onsubmit="return validateForm(event)" novalidate>
                         @csrf
                         <input type="hidden" name="cart_data" id="cartDataInput">
 
-                        <div class="grid grid-cols-2 gap-3 p-1.5 bg-[#0f172a] rounded-2xl border border-white/5">
+                        <div aria-label="Progres reservasi">
+                            <div class="flex items-center justify-between text-xs text-gray-400 mb-2">
+                                <span id="reservationStepLabel">Langkah 1 dari 3</span>
+                                <span id="reservationStepName">Pilihan reservasi</span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2">
+                                <div class="reservation-step-progress h-1.5 rounded-full bg-[var(--yellow-zocco)]"></div>
+                                <div class="reservation-step-progress h-1.5 rounded-full bg-white/10"></div>
+                                <div class="reservation-step-progress h-1.5 rounded-full bg-white/10"></div>
+                            </div>
+                        </div>
+
+                        <div data-reservation-step="1" class="space-y-5">
+                        <div class="grid grid-cols-2 gap-2 p-1 bg-[#0f172a] rounded-xl border border-white/5 max-w-md">
                             <label class="flex-1">
                                 <input type="radio" name="reservation_type" value="reguler" class="hidden peer"
                                     checked onclick="toggleReservationType('reguler')">
                                 <div
-                                    class="py-3 text-center rounded-xl cursor-pointer transition-all peer-checked:bg-[var(--yellow-zocco)] peer-checked:text-white text-gray-500 text-xs font-bold uppercase">
+                                    class="py-2.5 text-center rounded-lg cursor-pointer transition-all peer-checked:bg-[var(--yellow-zocco)] peer-checked:text-white text-gray-400 text-sm font-medium">
                                     Reguler
                                 </div>
                             </label>
@@ -151,22 +158,22 @@
                                 <input type="radio" name="reservation_type" value="vip" class="hidden peer"
                                     onclick="toggleReservationType('vip')">
                                 <div
-                                    class="py-3 text-center rounded-xl cursor-pointer transition-all peer-checked:bg-[var(--yellow-zocco)] peer-checked:text-white text-gray-500 text-xs font-bold uppercase">
+                                    class="py-2.5 text-center rounded-lg cursor-pointer transition-all peer-checked:bg-[var(--yellow-zocco)] peer-checked:text-white text-gray-400 text-sm font-medium">
                                     VIP Room
                                 </div>
                             </label>
                         </div>
 
-                        <div class="mt-4 px-2 space-y-3">
+                        <div class="space-y-3">
 
                             <div id="reguler-note">
                                 <div class="bg-white/5 border border-white/10 rounded-xl p-3">
-                                    <p class="text-[10px] text-gray-400 italic flex items-center gap-2">
+                                    <p class="text-xs text-gray-300 flex items-center gap-2">
                                         <i class="fas fa-info-circle text-[var(--yellow-zocco)]"></i>
                                         <span>Minimal pembelanjaan: <span class="text-white font-bold">Rp 65.000 /
                                                 orang</span></span>
                                     </p>
-                                    <p class="text-[10px] text-gray-500 italic mt-1 ml-5">
+                                    <p class="text-[11px] text-gray-400 mt-1 ml-5">
                                         * Harga di bawah belum termasuk <span class="text-red-400 font-semibold">PPN
                                             10%</span>.
                                     </p>
@@ -174,16 +181,16 @@
                             </div>
 
                             <div id="vip-note" class="hidden">
-                                <div class="bg-amber-500/10 border border-amber-500/20 rounded-2xl p-4">
+                                <div class="bg-amber-500/10 border border-amber-500/20 rounded-xl p-4">
                                     <div class="flex items-start gap-3">
                                         <div class="text-[var(--yellow-zocco)] mt-1">
                                             <i class="fas fa-crown text-sm"></i>
                                         </div>
                                         <div class="flex-1">
-                                            <h5 class="text-xs font-bold text-white mb-1 uppercase tracking-wider">
+                                            <h5 class="text-sm font-semibold text-white mb-1">
                                                 Layanan VIP Room
                                             </h5>
-                                            <p class="text-[10px] text-gray-300 leading-relaxed">
+                                            <p class="text-xs text-gray-300 leading-relaxed">
                                                 Tersedia pilihan paket
                                                 <span class="text-[var(--yellow-zocco)] font-bold">Buffet
                                                     (Prasmanan)</span>.
@@ -196,7 +203,7 @@
                                             </p>
 
                                             <button type="button" onclick="redirectToWhatsapp()"
-                                                class="inline-flex items-center gap-2 mt-3 bg-[#25D366] hover:bg-[#1da851] text-white text-[10px] font-bold px-4 py-2 rounded-lg transition-all shadow-lg">
+                                                class="inline-flex items-center gap-2 mt-3 bg-[#25D366] hover:bg-[#1da851] text-white text-[9px] sm:text-[10px] font-bold px-3 sm:px-4 py-2 rounded-lg transition-all shadow-lg">
                                                 <i class="fab fa-whatsapp text-sm"></i>
                                                 HUBUNGI ADMIN BUFFET
                                             </button>
@@ -209,39 +216,42 @@
 
                         <div class="space-y-1.5">
                             <label
-                                class="text-[10px] font-bold text-[var(--yellow-zocco)] uppercase ml-2 tracking-widest">Metode
-                                Pesanan Menu</label>
-                            <div class="grid grid-cols-2 gap-3 p-1.5 bg-[#0f172a] rounded-2xl border border-white/5">
+                                class="text-sm font-medium text-gray-200">Cara pesan menu</label>
+                            <div class="grid grid-cols-2 gap-2 p-1 bg-[#0f172a] rounded-xl border border-white/5 max-w-md">
                                 <label class="flex-1">
                                     <input type="radio" name="order_method" value="onsite" class="hidden peer" checked
                                         onclick="toggleOrderMethod('onsite')">
                                     <div
-                                        class="py-3 text-center rounded-xl cursor-pointer transition-all peer-checked:bg-sky-600 peer-checked:text-white text-gray-500 text-[10px] font-bold uppercase">
-                                        Onsite (Di Lokasi)</div>
+                                        class="py-2.5 text-center rounded-lg cursor-pointer transition-all peer-checked:bg-sky-600 peer-checked:text-white text-gray-400 text-sm font-medium">
+                                        Pesan di tempat</div>
                                 </label>
                                 <label class="flex-1">
                                     <input type="radio" name="order_method" value="list" class="hidden peer"
                                         onclick="toggleOrderMethod('list')">
                                     <div
-                                        class="py-3 text-center rounded-xl cursor-pointer transition-all peer-checked:bg-sky-600 peer-checked:text-white text-gray-500 text-[10px] font-bold uppercase">
-                                        List (Pre-Order)</div>
+                                        class="py-2.5 text-center rounded-lg cursor-pointer transition-all peer-checked:bg-sky-600 peer-checked:text-white text-gray-400 text-sm font-medium">
+                                        Pre-order</div>
                                 </label>
                             </div>
                         </div>
 
-                        <div class="space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="space-y-1.5 md:col-span-2">
+                                <label class="text-sm font-medium text-gray-200">Nama pemesan</label>
+                                <input type="text" name="customer_name" value="{{ old('customer_name', auth()->user()?->name ?? '') }}"
+                                    placeholder="Nama lengkap" required
+                                    class="input-dark w-full px-5 py-4 rounded-2xl text-sm">
+                            </div>
                             <div class="space-y-1.5">
-                                <label
-                                    class="text-[10px] font-bold text-[var(--yellow-zocco)] uppercase ml-2 tracking-widest">
-                                    Pilih Outlet
-                                </label>
+                                <label class="text-sm font-medium text-gray-200">Outlet</label>
                                 <select name="outlet_id" id="outlet-select" onchange="handleOutletChange()" required
                                     class="input-dark w-full px-5 py-4 rounded-2xl text-sm appearance-none cursor-pointer">
                                     <option value="">-- Cari Lokasi Outlet --</option>
                                     @foreach ($outlets as $outlet)
                                         {{-- TAMBAHKAN data-wa="{{ $outlet->wa }}" DI SINI --}}
                                         <option value="{{ $outlet->id }}" data-name="{{ $outlet->name }}"
-                                            data-wa="{{ $outlet->wa }}">
+                                            data-wa="{{ $outlet->wa }}"
+                                            data-vip-available="{{ $outlet->supportsVipRoom() ? 'true' : 'false' }}">
                                             {{ $outlet->name }}
                                         </option>
                                     @endforeach
@@ -249,9 +259,7 @@
                             </div>
 
                             <div id="areaInput" class="space-y-1.5 transition-all">
-                                <label
-                                    class="text-[10px] font-bold text-[var(--yellow-zocco)] uppercase ml-2 tracking-widest">Pilihan
-                                    Area</label>
+                                <label class="text-sm font-medium text-gray-200">Area</label>
                                 <select name="area"
                                     class="input-dark w-full px-5 py-4 rounded-2xl text-sm appearance-none cursor-pointer">
                                     <option value="indoor">Indoor (AC)</option>
@@ -260,24 +268,22 @@
                             </div>
 
                             <div id="durationInput" class="space-y-1.5 hidden">
-                                <label class="text-[10px] font-bold text-sky-400 uppercase ml-2 tracking-widest">Durasi
-                                    Sewa (Jam)</label>
+                                <label class="text-sm font-medium text-gray-200">Durasi sewa (jam)</label>
                                 <input type="number" name="duration" placeholder="Min. 2 Jam"
                                     class="input-dark w-full px-5 py-4 rounded-2xl text-sm border-sky-500/30">
                             </div>
                         </div>
+                        </div>
 
+                        <div data-reservation-step="2" class="hidden space-y-5">
                         <div class="grid grid-cols-2 gap-4">
                             <div class="space-y-1.5">
-                                <label
-                                    class="text-[10px] font-bold text-[var(--yellow-zocco)] uppercase ml-2 tracking-widest">Tanggal</label>
+                                <label class="text-sm font-medium text-gray-200">Tanggal</label>
                                 <input type="date" name="reservation_date" min="{{ date('Y-m-d') }}" required
                                     class="input-dark w-full px-4 py-4 rounded-2xl text-xs">
                             </div>
                             <div class="space-y-1.5">
-                                <label
-                                    class="text-[10px] font-bold text-[var(--yellow-zocco)] uppercase ml-2 tracking-widest">Jam
-                                    kedatangan</label>
+                                <label class="text-sm font-medium text-gray-200">Jam kedatangan</label>
                                 <input type="time" name="reservation_time" required
                                     class="input-dark w-full px-4 py-4 rounded-2xl text-xs">
                             </div>
@@ -285,67 +291,80 @@
 
                         <div class="grid grid-cols-2 gap-4">
                             <div class="space-y-1.5">
-                                <label
-                                    class="text-[10px] font-bold text-[var(--yellow-zocco)] uppercase ml-2 tracking-widest">Jumlah
-                                    Tamu</label>
+                                <label class="text-sm font-medium text-gray-200">Jumlah tamu</label>
                                 <input type="number" name="guests" id="guestCount" oninput="calculateMinDP()"
-                                    min="1" placeholder="Pax" required
+                                    min="4" placeholder="Minimal 4 orang" required
                                     class="input-dark w-full px-5 py-4 rounded-2xl text-sm">
+                                <p id="guestMinimumHint" class="text-xs text-gray-400">Minimal 4 orang untuk reservasi reguler.</p>
                             </div>
 
                             <div class="space-y-1.5">
-                                <label
-                                    class="text-[10px] font-bold text-[var(--yellow-zocco)] uppercase ml-2 tracking-widest">Nomor
-                                    WA</label>
+                                <label class="text-sm font-medium text-gray-200">Nomor WhatsApp</label>
                                 <input type="text" name="phone_number" placeholder="0812..." required
                                     class="input-dark w-full px-5 py-4 rounded-2xl text-sm">
                             </div>
+                            <div class="space-y-1.5">
+                                <label class="text-sm font-medium text-gray-200">Email untuk notifikasi</label>
+                                <input type="email" name="customer_email"
+                                    value="{{ old('customer_email', auth()->user()?->email ?? '') }}"
+                                    placeholder="nama@email.com" @guest required @endguest
+                                    class="input-dark w-full px-5 py-4 rounded-2xl text-sm">
+                                @guest
+                                    <p class="text-xs text-gray-400">Email diperlukan untuk menerima konfirmasi reservasi.</p>
+                                @endguest
+                            </div>
                         </div>
                         <div class="space-y-1.5 mt-4">
-                            <label
-                                class="text-[10px] font-bold text-[var(--yellow-zocco)] uppercase ml-2 tracking-widest">
-                                Catatan Tambahan (Opsional)
-                            </label>
+                            <label class="text-sm font-medium text-gray-200">Catatan tambahan (opsional)</label>
                             <textarea name="note" rows="3"
                                 placeholder="Contoh: Meja dekat jendela, alergi kacang, atau ucapan ulang tahun..."
                                 class="input-dark w-full px-5 py-4 rounded-2xl text-sm resize-none focus:ring-1 focus:ring-[var(--yellow-zocco)] outline-none transition-all"></textarea>
                         </div>
+                        </div>
 
+                        <div data-reservation-step="3" class="hidden space-y-5">
                         <div
-                            class="bg-[#ca8a04]/10 border border-[#ca8a04]/20 p-5 rounded-[1.5rem] flex justify-between items-center">
+                            class="bg-[#ca8a04]/10 border border-[#ca8a04]/20 p-4 rounded-xl flex justify-between items-center">
                             <div>
-                                <p class="text-[10px] text-[var(--yellow-zocco)] font-bold uppercase tracking-tighter">
-                                    Minimum (DP)</p>
-                                <p class="text-[9px] text-gray-400">*Berdasarkan jumlah pax</p>
+                                <p class="text-sm text-[var(--yellow-zocco)] font-semibold">Minimum DP</p>
+                                <p class="text-xs text-gray-400">Berdasarkan jumlah tamu</p>
                             </div>
                             <span id="minDPLabel" class="text-xl font-bold text-white">Rp 0</span>
                         </div>
 
                         <div class="space-y-1.5">
-                            <label
-                                class="text-[10px] font-bold text-[var(--yellow-zocco)] uppercase ml-2 tracking-widest">Bukti
-                                Transfer (BCA 0113107011)</label>
+                            <label class="text-sm font-medium text-gray-200">Bukti transfer (BCA 0113107011)</label>
                             <div class="relative">
                                 <input type="file" name="payment_proof" required
                                     class="input-dark w-full px-5 py-4 rounded-2xl text-[10px] file:mr-4 file:py-1 file:px-4 file:rounded-full file:border-0 file:text-[10px] file:font-semibold file:bg-[var(--yellow-zocco)] file:text-white">
                             </div>
                         </div>
+                        </div>
 
-                        <button type="submit"
-                            class="btn-premium w-full py-5 rounded-2xl font-bold tracking-[0.2em] text-sm uppercase shadow-2xl mt-4">
-                            Selesaikan Reservasi <i class="fas fa-chevron-right ml-2 text-[10px]"></i>
-                        </button>
+                        <div class="flex items-center justify-between gap-3 pt-2 border-t border-white/10">
+                            <button id="reservationBackButton" type="button" onclick="changeReservationStep(-1)"
+                                class="hidden px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg sm:rounded-xl border border-white/10 text-xs sm:text-sm text-gray-300 hover:bg-white/5 transition-all">
+                                <i class="fas fa-arrow-left mr-2"></i>Kembali
+                            </button>
+                            <span id="reservationNavigationSpacer" class="flex-1"></span>
+                            <button id="reservationNextButton" type="button" onclick="changeReservationStep(1)"
+                                class="btn-premium px-4 sm:px-5 py-2 sm:py-2.5 rounded-lg sm:rounded-xl font-semibold text-xs sm:text-sm">
+                                Lanjut<i class="fas fa-arrow-right ml-2"></i>
+                            </button>
+                            <button id="reservationSubmitButton" type="submit"
+                                class="hidden btn-premium px-4 sm:px-5 py-2 sm:py-2.5 rounded-lg sm:rounded-xl font-semibold text-xs sm:text-sm shadow-lg">
+                                Buat reservasi
+                            </button>
+                        </div>
                     </form>
                 </div>
             </div>
 
-            <div id="menuCartSection" class="lg:col-span-8 space-y-6 hidden">
-                <div class="glass-card rounded-[2.5rem] p-8 h-[720px] flex flex-col relative overflow-hidden">
+            <div id="menuCartSection" class="lg:col-span-7 space-y-5 hidden">
+                <div class="glass-card rounded-2xl p-5 md:p-7 min-h-[420px] max-h-[620px] flex flex-col relative overflow-hidden">
                     <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-8">
-                        <h2 class="text-2xl font-playfair italic flex items-center gap-3">
-                            <span
-                                class="w-8 h-8 bg-[var(--yellow-zocco)] rounded-full flex items-center justify-center text-white text-sm not-italic font-bold">2</span>
-                            Pilih Menu Spesial
+                        <h2 class="text-xl font-semibold flex items-center gap-3">
+                            Pilih menu
                         </h2>
 
                         <div class="flex gap-3 w-full md:w-auto">
@@ -373,12 +392,11 @@
                     </div>
                 </div>
 
-                <div class="glass-card rounded-[2.5rem] p-8 border-l-4 border-l-[var(--yellow-zocco)]">
-                    <div class="flex justify-between items-center mb-8">
+                <div class="glass-card rounded-2xl p-5 md:p-7 border-l-4 border-l-[var(--yellow-zocco)]">
+                    <div class="flex justify-between items-center mb-5">
                         <div>
-                            <h2 class="text-xl font-playfair italic font-bold text-white">Rincian Pesanan</h2>
-                            <p class="text-[10px] text-gray-500 uppercase tracking-widest">Review pesanan Anda sebelum
-                                checkout</p>
+                            <h2 class="text-lg font-semibold text-white">Rincian pesanan</h2>
+                            <p class="text-xs text-gray-400">Periksa pesanan sebelum melanjutkan.</p>
                         </div>
                         <div class="text-right">
                             <span id="cartCount"
@@ -411,23 +429,20 @@
             </div>
 
             <div id="onsitePlaceholder"
-                class="lg:col-span-8 flex flex-col items-center justify-center p-12 glass-card rounded-[2.5rem] min-h-[400px]">
-                <div class="w-24 h-24 bg-white/5 rounded-full flex items-center justify-center mb-6">
-                    <i class="fas fa-utensils text-4xl text-[var(--yellow-zocco)]"></i>
-                </div>
-                <h3 class="text-2xl font-playfair italic mb-2">Pemesanan Onsite</h3>
-                <p class="text-gray-400 text-center max-w-md text-sm leading-relaxed">
-                    Anda memilih untuk memesan menu langsung di tempat. Silakan selesaikan detail reservasi di samping
-                    untuk mengamankan meja Anda.
+                class="lg:col-span-7 flex items-center gap-3 p-4 glass-card rounded-xl">
+                <i class="fas fa-utensils text-xl text-[var(--yellow-zocco)]"></i>
+                <p class="text-sm text-gray-300">
+                    Menu dipesan langsung di outlet. Pilih <strong>Pre-order</strong> jika ingin memilih menu sekarang.
                 </p>
             </div>
 
         </div>
 
-        <div class="mt-16 glass-card rounded-[2.5rem] overflow-hidden p-8">
-            <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
-                <h3 class="text-xl font-bold text-white tracking-tight">
-                    Riwayat <span class="text-[var(--yellow-zocco)]">Reservasi</span>
+        @if ($hasReservations)
+            <div class="mt-10 glass-card rounded-2xl overflow-hidden p-5 md:p-7">
+            <div class="mb-5 flex flex-wrap items-center justify-between gap-4">
+                <h3 class="text-lg font-semibold text-white">
+                    Riwayat reservasi
                 </h3>
 
                 {{-- Filter Status --}}
@@ -569,7 +584,8 @@
             <div class="mt-8 pagination-container">
                 {{ $reservations->links() }}
             </div>
-        </div>
+            </div>
+        @endif
 
         <style>
             /* Styling agar pagination Laravel tidak berantakan dan sesuai tema gelap */
@@ -632,8 +648,18 @@
             // untuk memastikan validasi berjalan sinkron.
         }
 
-        // Tampilkan notifikasi jika ada session success dari Laravel
-        @if (session('success'))
+        // Tampilkan notifikasi hasil reservasi dari Laravel
+        @if (session('email_warning'))
+            Swal.fire({
+                icon: 'warning',
+                title: 'Reservasi tersimpan',
+                text: "{{ session('success') }} {{ session('email_warning') }}",
+                confirmButtonColor: '#ca8a04',
+                customClass: {
+                    popup: 'rounded-[2rem] bg-[#111827] text-white'
+                }
+            });
+        @elseif (session('success'))
             Swal.fire({
                 icon: 'success',
                 title: 'Berhasil!',
@@ -797,6 +823,58 @@
         let cart = [];
         let allMenus = [];
         let currentDP = 0;
+        let currentReservationStep = 1;
+        const reservationStepNames = ['Pilihan reservasi', 'Jadwal & kontak', 'DP & konfirmasi'];
+        const outletSelect = document.getElementById('outlet-select');
+        const outletPlaceholder = outletSelect.options[0].cloneNode(true);
+        const allOutletOptions = Array.from(outletSelect.options).slice(1).map(option => option.cloneNode(true));
+
+        window.showReservationStep = function(step, shouldScroll = false) {
+            currentReservationStep = step;
+
+            document.querySelectorAll('[data-reservation-step]').forEach(panel => {
+                panel.classList.toggle('hidden', Number(panel.dataset.reservationStep) !== step);
+            });
+
+            document.getElementById('reservationStepLabel').textContent = `Langkah ${step} dari 3`;
+            document.getElementById('reservationStepName').textContent = reservationStepNames[step - 1];
+            document.getElementById('reservationStepHeading').textContent = reservationStepNames[step - 1];
+            document.getElementById('reservationBackButton').classList.toggle('hidden', step === 1);
+            document.getElementById('reservationNextButton').classList.toggle('hidden', step === 3);
+            document.getElementById('reservationSubmitButton').classList.toggle('hidden', step !== 3);
+            document.getElementById('reservationNavigationSpacer').classList.toggle('flex-1', step === 1);
+
+            document.querySelectorAll('.reservation-step-progress').forEach((bar, index) => {
+                bar.classList.toggle('bg-[var(--yellow-zocco)]', index < step);
+                bar.classList.toggle('bg-white/10', index >= step);
+            });
+
+            if (shouldScroll) {
+                document.getElementById('reservationStepHeading').scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+        };
+
+        window.changeReservationStep = function(direction) {
+            const nextStep = currentReservationStep + direction;
+
+            if (nextStep < 1 || nextStep > 3) return;
+
+            if (direction > 0) {
+                const currentPanel = document.querySelector(
+                    `[data-reservation-step="${currentReservationStep}"]`);
+                const invalidField = currentPanel.querySelector('[required]:invalid');
+
+                if (invalidField) {
+                    invalidField.reportValidity();
+                    return;
+                }
+            }
+
+            showReservationStep(nextStep, true);
+        };
 
         // const activeMethod = document.querySelector('input[name="order_method"]:checked');
         // if (activeMethod) {
@@ -837,6 +915,21 @@
 
         // VALIDASI LENGKAP
         window.validateForm = function(event) {
+            if (currentReservationStep !== 3) {
+                changeReservationStep(1);
+                return false;
+            }
+
+            const form = document.getElementById('mainReservationForm');
+            const invalidField = form.querySelector('[required]:invalid');
+
+            if (invalidField) {
+                const invalidPanel = invalidField.closest('[data-reservation-step]');
+                showReservationStep(Number(invalidPanel.dataset.reservationStep), true);
+                invalidField.reportValidity();
+                return false;
+            }
+
             const orderMethod = document.querySelector('input[name="order_method"]:checked').value;
 
             if (orderMethod === 'list') {
@@ -879,40 +972,41 @@
         window.toggleReservationType = function(type) {
             const area = document.getElementById('areaInput');
             const duration = document.getElementById('durationInput');
+            const guestCount = document.getElementById('guestCount');
+            const guestMinimumHint = document.getElementById('guestMinimumHint');
             const outletSelect = document.getElementById('outlet-select');
-            const options = outletSelect.querySelectorAll('option');
             const vipNote = document.getElementById('vip-note');
             const regulerNote = document.getElementById('reguler-note');
+            const selectedOutletId = outletSelect.value;
 
             if (type === 'vip') {
                 area.classList.add('hidden');
                 duration.classList.remove('hidden');
+                guestCount.min = '1';
+                guestCount.placeholder = 'Pax';
+                guestMinimumHint.textContent = 'Masukkan jumlah tamu untuk menghitung DP.';
                 if (vipNote) vipNote.classList.remove('hidden');
                 if (regulerNote) regulerNote.classList.add('hidden');
             } else {
                 area.classList.remove('hidden');
                 duration.classList.add('hidden');
+                guestCount.min = '4';
+                guestCount.placeholder = 'Minimal 4 orang';
+                guestMinimumHint.textContent = 'Minimal 4 orang untuk reservasi reguler.';
                 if (vipNote) vipNote.classList.add('hidden');
                 if (regulerNote) regulerNote.classList.remove('hidden');
             }
+            calculateMinDP();
 
-            options.forEach(opt => {
-                if (opt.value === "") return;
-                const name = opt.getAttribute('data-name').toLowerCase();
-                if (type === 'vip') {
-                    if (name.includes('elpico') || name.includes('heritage')) {
-                        opt.style.display = 'block';
-                    } else {
-                        opt.style.display = 'none';
-                    }
-                } else {
-                    opt.style.display = 'block';
-                }
-            });
+            const eligibleOptions = allOutletOptions.filter(option =>
+                type !== 'vip' || option.dataset.vipAvailable === 'true'
+            );
+            outletSelect.replaceChildren(outletPlaceholder.cloneNode(true), ...eligibleOptions);
 
-            const selectedOpt = outletSelect.options[outletSelect.selectedIndex];
-            if (selectedOpt && selectedOpt.style.display === 'none') {
-                outletSelect.value = "";
+            if (eligibleOptions.some(option => option.value === selectedOutletId)) {
+                outletSelect.value = selectedOutletId;
+            } else if (selectedOutletId) {
+                outletSelect.value = '';
                 handleOutletChange();
             }
         };
@@ -938,13 +1032,17 @@
 
         window.calculateMinDP = function() {
             const guests = parseInt(document.getElementById('guestCount').value) || 0;
+            const reservationType = document.querySelector('input[name="reservation_type"]:checked').value;
             let totalMinDP = 0;
             if (guests >= 4 && guests <= 15) totalMinDP = guests * 50000;
             else if (guests >= 16 && guests <= 30) totalMinDP = guests * 100000;
             else if (guests >= 31) totalMinDP = guests * 200000;
 
             currentDP = totalMinDP;
-            document.getElementById('minDPLabel').innerText = 'Rp ' + totalMinDP.toLocaleString('id-ID');
+            document.getElementById('minDPLabel').innerText =
+                reservationType === 'reguler' && guests > 0 && guests < 4
+                    ? 'Minimal 4 orang'
+                    : 'Rp ' + totalMinDP.toLocaleString('id-ID');
         };
 
         window.handleOutletChange = async function() {
@@ -1022,7 +1120,7 @@
                 <div class="mb-4">${optionsHtml}</div>
                 <div class="flex justify-between items-center mt-auto pt-4 border-t border-white/5">
                     <span class="text-[var(--yellow-zocco)] font-black text-sm">Rp ${Number(menu.price).toLocaleString('id-ID')}</span>
-                    <button type="button" onclick="addToCart(${JSON.stringify(menu).replace(/"/g, '&quot;')})" class="bg-[var(--yellow-zocco)] text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase">Tambah</button>
+                    <button type="button" onclick="addToCart(${JSON.stringify(menu).replace(/"/g, '&quot;')})" class="bg-[var(--yellow-zocco)] text-white px-3 sm:px-4 py-2 rounded-lg sm:rounded-xl text-[9px] sm:text-[10px] font-black uppercase">Tambah</button>
                 </div>
             </div>`;
             });
@@ -1118,6 +1216,7 @@
         };
 
         document.addEventListener('DOMContentLoaded', () => {
+            showReservationStep(1);
             calculateMinDP();
             renderCart();
             // toggleOrderMethod('onsite');

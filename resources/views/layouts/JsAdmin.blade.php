@@ -1,11 +1,6 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
         document.addEventListener("DOMContentLoaded", () => {
-                    const body = document.body;
-                    const themeToggleSidebar = document.getElementById("theme-toggle-sidebar");
-                    const moonIconSidebar = document.getElementById("moon-icon-sidebar");
-                    const sunIconSidebar = document.getElementById("sun-icon-sidebar");
-                    const navLinks = document.querySelectorAll(".nav-link");
                     const mainContent = document.getElementById("main-content");
 
                     // Tombol dan view reservasi
@@ -135,31 +130,5 @@
                         });
                     }
 
-                    // Navigasi sidebar
-                    navLinks.forEach(link => {
-
-                        // Logika tema
-                        const toggleIcon = () => {
-                            if (body.classList.contains("dark-mode")) {
-                                moonIconSidebar.classList.add("hidden");
-                                sunIconSidebar.classList.remove("hidden");
-                            } else {
-                                moonIconSidebar.classList.remove("hidden");
-                                sunIconSidebar.classList.add("hidden");
-                            }
-                        };
-                        const toggleTheme = () => {
-                            body.classList.toggle("dark-mode");
-                            localStorage.setItem("theme", body.classList.contains("dark-mode") ? "dark" :
-                                "light");
-                            toggleIcon();
-                        };
-                        const savedTheme = localStorage.getItem("theme");
-                        if (savedTheme === "dark") body.classList.add("dark-mode");
-                        toggleIcon();
-                        themeToggleSidebar.addEventListener("click", toggleTheme);
-
-                        // Load default
-                        renderReservations("all");
-                    });
+                    renderReservations("all");
     </script>

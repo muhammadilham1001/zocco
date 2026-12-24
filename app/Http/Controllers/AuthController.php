@@ -2,19 +2,21 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\SendOtpMail;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Validation\Rule;
 
 class AuthController extends Controller {
-    
-    public function showLogin() { 
-        return view('login'); 
+
+    public function showLogin() {
+        return view('login');
     }
 
     public function login(Request $request) {
@@ -23,20 +25,23 @@ class AuthController extends Controller {
             'password' => 'required',
         ]);
 
-        if (Auth::attempt($credentials)) {
+        if (Auth::attempt([...$credentials, 'is_active' => true])) {
             $request->session()->regenerate();
-            
-            if (Auth::user()->role === 'admin') {
-                return redirect()->route('DashboardAdmin');
-            }
-            return redirect()->route('dashboard');
+
+            return match (Auth::user()->role) {
+                User::ROLE_ADMIN => redirect()->route('DashboardAdmin'),
+                User::ROLE_LEADER => redirect()->route('leader.dashboard'),
+                User::ROLE_SUPERVISOR => redirect()->route('supervisor.dashboard'),
+                User::ROLE_MANAGER => redirect()->route('manager.dashboard'),
+                default => redirect()->route('dashboard'),
+            };
         }
 
         return back()->withErrors(['email' => 'Email atau password salah.']);
     }
 
-    public function showRegister() { 
-        return view('register'); 
+    public function showRegister() {
+        return view('register');
     }
 
     /**
@@ -50,7 +55,7 @@ class AuthController extends Controller {
         ]);
 
         // Generate 6 Digit Kode Random
-        $otp = rand(100000, 999999);
+        $otp = random_int(100000, 999999);
 
         // Simpan data pendaftaran sementara di Session
         Session::put('register_data', [
@@ -58,19 +63,28 @@ class AuthController extends Controller {
             'email' => $request->email,
             'password' => Hash::make($request->password), // Hash sekarang agar siap simpan
             'otp' => $otp,
+            'expires_at' => now()->addMinutes(10)->timestamp,
         ]);
 
         // Kirim Email (Menggunakan Mail Inline agar simpel)
+        $emailSent = false;
         try {
-            Mail::raw("Kode verifikasi Anda adalah: $otp. Jangan berikan kode ini kepada siapapun.", function ($message) use ($request) {
-                $message->to($request->email)
-                        ->subject('Verifikasi Akun Zocco Coffee');
-            });
+            Mail::to($request->email)->send(new SendOtpMail((string) $otp, 'registration'));
+            $emailSent = true;
         } catch (\Exception $e) {
-            return back()->withErrors(['email' => 'Gagal mengirim email verifikasi. Cek koneksi internet/SMTP.']);
+            Log::error('Registration OTP email delivery failed.', [
+                'exception' => $e::class,
+            ]);
         }
 
-        return redirect()->route('register.verify.show')->with('success', 'Kode OTP telah dikirim ke email Anda.');
+        if ($emailSent) {
+            return redirect()->route('register.verify.show')->with('success', 'Kode OTP telah dikirim ke email Anda.');
+        }
+
+        Session::forget('register_data');
+
+        return redirect()->route('register')
+            ->withErrors(['email' => 'Email verifikasi tidak dapat dikirim saat ini. Silakan coba lagi nanti.']);
     }
 
     /**
@@ -88,7 +102,7 @@ class AuthController extends Controller {
      */
     public function verifyOtp(Request $request) {
         $request->validate([
-            'otp' => 'required|numeric'
+            'otp' => 'required|digits:6'
         ]);
 
         $sessionData = Session::get('register_data');
@@ -97,14 +111,18 @@ class AuthController extends Controller {
             return redirect()->route('register')->withErrors(['email' => 'Sesi berakhir, silakan daftar ulang.']);
         }
 
-        // Cek apakah OTP cocok
-        if ($request->otp == $sessionData['otp']) {
+        if (($sessionData['expires_at'] ?? 0) <= now()->timestamp) {
+            Session::forget('register_data');
+            return redirect()->route('register')->withErrors(['email' => 'Kode verifikasi kedaluwarsa. Silakan daftar kembali.']);
+        }
+
+        if (hash_equals((string) $sessionData['otp'], (string) $request->otp)) {
             // Jika Cocok, Buat User Permanen
             User::create([
                 'name' => $sessionData['name'],
                 'email' => $sessionData['email'],
                 'password' => $sessionData['password'],
-                'role' => 'user', 
+                'role' => User::ROLE_USER,
             ]);
 
             // Hapus Session
@@ -123,23 +141,34 @@ class AuthController extends Controller {
 public function sendResetOtp(Request $request) {
     $request->validate(['email' => 'required|email|exists:users,email']);
 
-    $otp = rand(100000, 999999);
+    Session::forget('otp_verified');
+    $otp = random_int(100000, 999999);
 
     // Simpan di session sementara
     Session::put('reset_password_data', [
         'email' => $request->email,
         'otp' => $otp,
+        'expires_at' => now()->addMinutes(10)->timestamp,
     ]);
 
+    $emailSent = false;
     try {
-        Mail::raw("Kode verifikasi reset password Anda adalah: $otp.", function ($message) use ($request) {
-            $message->to($request->email)->subject('Reset Password Zocco Coffee');
-        });
+        Mail::to($request->email)->send(new SendOtpMail((string) $otp, 'password_reset'));
+        $emailSent = true;
     } catch (\Exception $e) {
-        return back()->withErrors(['email' => 'Gagal mengirim email.']);
+        Log::error('Password reset OTP email delivery failed.', [
+            'exception' => $e::class,
+        ]);
     }
 
-    return redirect()->route('password.verify.show')->with('success', 'Kode OTP terkirim.');
+    if ($emailSent) {
+        return redirect()->route('password.verify.show')->with('success', 'Kode OTP terkirim.');
+    }
+
+    Session::forget(['reset_password_data', 'otp_verified']);
+
+    return redirect()->route('password.request')
+        ->withErrors(['email' => 'Email verifikasi tidak dapat dikirim saat ini. Silakan coba lagi nanti.']);
 }
 
 public function showVerifyResetOtp() {
@@ -148,10 +177,19 @@ public function showVerifyResetOtp() {
 }
 
 public function verifyResetOtp(Request $request) {
-    $request->validate(['otp' => 'required|numeric']);
+    $request->validate(['otp' => 'required|digits:6']);
     $sessionData = Session::get('reset_password_data');
 
-    if ($request->otp == $sessionData['otp']) {
+    if (!$sessionData) {
+        return redirect()->route('password.request')->withErrors(['email' => 'Sesi verifikasi berakhir. Silakan minta kode baru.']);
+    }
+
+    if (($sessionData['expires_at'] ?? 0) <= now()->timestamp) {
+        Session::forget(['reset_password_data', 'otp_verified']);
+        return redirect()->route('password.request')->withErrors(['email' => 'Kode verifikasi kedaluwarsa. Silakan minta kode baru.']);
+    }
+
+    if (hash_equals((string) $sessionData['otp'], (string) $request->otp)) {
         Session::put('otp_verified', true);
         return redirect()->route('password.reset.show');
     }
@@ -160,7 +198,12 @@ public function verifyResetOtp(Request $request) {
 }
 
 public function showResetPassword() {
-    if (!Session::get('otp_verified')) return redirect()->route('password.request');
+    $sessionData = Session::get('reset_password_data');
+    if (!Session::get('otp_verified') || !$sessionData || ($sessionData['expires_at'] ?? 0) <= now()->timestamp) {
+        Session::forget(['reset_password_data', 'otp_verified']);
+        return redirect()->route('password.request');
+    }
+
     return view('reset-password');
 }
 
@@ -170,8 +213,17 @@ public function resetPassword(Request $request) {
     ]);
 
     $sessionData = Session::get('reset_password_data');
+    if (!Session::get('otp_verified') || !$sessionData || ($sessionData['expires_at'] ?? 0) <= now()->timestamp) {
+        Session::forget(['reset_password_data', 'otp_verified']);
+        return redirect()->route('password.request')->withErrors(['email' => 'Sesi verifikasi berakhir. Silakan minta kode baru.']);
+    }
+
     $user = User::where('email', $sessionData['email'])->first();
-    
+    if (!$user) {
+        Session::forget(['reset_password_data', 'otp_verified']);
+        return redirect()->route('password.request')->withErrors(['email' => 'Akun tidak ditemukan. Silakan coba kembali.']);
+    }
+
     $user->update([
         'password' => Hash::make($request->password)
     ]);
@@ -203,7 +255,7 @@ public function resetPassword(Request $request) {
             'password' => ['nullable', 'confirmed', 'min:8'],
         ]);
 
-        $currentUser = User::find($user->id); 
+        $currentUser = User::find($user->id);
         $currentUser->name = $request->name;
         $currentUser->email = $request->email;
 

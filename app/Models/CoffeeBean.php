@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany; // <--- BARIS INI WAJI
 class CoffeeBean extends Model
 {
     // Pastikan fillable sudah didefinisikan (contoh)
-protected $fillable = ['name', 'origin', 'global_stock_kg', 'price_250g', 'description', 'image_url'];
+protected $fillable = ['name', 'origin', 'category', 'global_stock_kg', 'price_250g', 'description', 'image_url'];
     /**
      * Relasi Many-to-Many dengan Outlet (melalui pivot table bean_outlet_stock)
      */

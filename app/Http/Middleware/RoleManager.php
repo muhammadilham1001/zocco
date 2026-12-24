@@ -4,28 +4,27 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth; // Tambahkan ini
 use Symfony\Component\HttpFoundation\Response;
 
 class RoleManager
 {
-    /**
-     * Handle an incoming request.
-     */
-public function handle(Request $request, Closure $next, $role): Response
-{
-    // Pastikan user sudah login dulu sebelum cek role
-    if (!Auth::check()) {
-        return redirect()->route('login');
+    public function handle(Request $request, Closure $next, string ...$roles): Response
+    {
+        $user = $request->user();
+        if (! $user) {
+            return redirect()->route('login');
+        }
+
+        $allowedRoles = collect($roles)
+            ->flatMap(fn (string $role) => explode(',', $role))
+            ->map(fn (string $role) => trim($role))
+            ->filter()
+            ->all();
+
+        if ($allowedRoles === [] || ! $user->hasRole(...$allowedRoles)) {
+            abort(Response::HTTP_FORBIDDEN);
+        }
+
+        return $next($request);
     }
-
-    // Ambil user dan cek field role
-    $user = Auth::user();
-
-    if ($user->role !== $role) {
-        return redirect()->route('login')->with('error', 'Akses ditolak.');
-    }
-
-    return $next($request);
-}
 }

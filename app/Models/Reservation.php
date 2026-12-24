@@ -14,6 +14,7 @@ class Reservation extends Model
     'outlet_id', 
     'customer_name', 
     'phone_number',
+    'customer_email',
     'reservation_date',
     'reservation_time',
     'guests', 
