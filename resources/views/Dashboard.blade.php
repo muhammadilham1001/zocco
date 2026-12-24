@@ -848,7 +848,7 @@
                 x-data="{ images: {{ $galleries->map(function ($item) {return ['src' => asset('storage/' . $item->image_path), 'judul' => $item->judul, 'h' => ['h-48', 'h-72', 'h-56', 'h-80'][rand(0, 3)]];}) }} }">
                 <template x-for="img in images" :key="img.src">
                     <div
-                        class="reveal relative group overflow-hidden rounded-[1.5rem] shadow-xl border border-white/5 transition-all duration-500">
+                        class="relative group overflow-hidden rounded-[1.5rem] shadow-xl border border-white/5 transition-all duration-500">
                         <img :src="img.src"
                             :class="img.h +
                                 ' w-full object-cover transform transition-all duration-1000 group-hover:scale-110 group-hover:rotate-1'">
