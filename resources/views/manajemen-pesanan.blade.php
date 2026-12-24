@@ -1,16 +1,23 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" x-data="{ sidebarOpen: false }">
 
 @include('layouts.HeadAdmin')
 
 <body class="bg-gray-100 dark:bg-gray-900 transition-colors duration-500 ease-in-out font-poppins">
-    <div class="flex h-screen">
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <div class="flex min-h-screen lg:h-screen">
         @include('layouts.SidebarAdmin')
 
-        <main id="main-content" class="flex-1 p-8 overflow-y-auto">
-            <header class="flex items-center justify-between mb-8">
-                <h1 class="text-3xl font-bold text-gray-900 dark:text-gray-100">Manajemen Pesanan</h1>
-                <div class="flex items-center space-x-4">
+        <main id="main-content" class="min-w-0 flex-1 p-4 md:p-8 overflow-y-auto">
+            <header class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex items-center gap-3">
+                    <button type="button" @click="sidebarOpen = true" aria-label="Buka menu"
+                        class="rounded-lg border border-gray-200 bg-white p-2 text-gray-700 lg:hidden dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200">
+                        ☰
+                    </button>
+                    <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100 md:text-3xl">Manajemen Pesanan</h1>
+                </div>
+                <div class="flex flex-wrap items-center gap-3 sm:gap-4">
                     <span class="text-gray-700 dark:text-gray-300">Halo, Admin!</span>
                     <button
                         class="flex items-center space-x-2 p-2 rounded-lg text-red-500 hover:bg-red-100 transition-colors duration-300">
@@ -24,9 +31,9 @@
                     </button>
                 </div>
             </header>
-            <div class="mb-6 flex justify-between items-center">
+            <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <h2 class="text-2xl font-bold text-gray-900 dark:text-gray-100">Daftar Pesanan</h2>
-                <div class="flex space-x-2">
+                <div class="flex flex-wrap gap-2">
                     <button
                         class="px-4 py-2 text-sm font-semibold rounded-lg bg-yellow-500 text-white hover:bg-yellow-600 transition-colors duration-300">Semua</button>
                     <button

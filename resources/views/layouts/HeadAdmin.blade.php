@@ -8,7 +8,9 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@300;400;500;600&display=swap"
         rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
-
+    @include('layouts.ThemeHead')
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    @if (!empty($userTypography))
+        @include('layouts.UserTypography')
+    @endif
 </head>

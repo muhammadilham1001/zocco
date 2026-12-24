@@ -8,7 +8,7 @@
 </head>
 
 <body class="bg-gray-100 dark:bg-gray-900 transition-colors duration-500 font-poppins overflow-x-hidden">
-    <div class="flex h-screen overflow-hidden">
+    <div class="flex min-h-screen lg:h-screen lg:overflow-hidden">
         {{-- SIDEBAR --}}
         {{-- Sidebar sekarang diatur oleh x-show/x-bind yang ada di dalam SidebarAdmin --}}
         @include('layouts.SidebarAdmin')
@@ -18,10 +18,10 @@
             x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
             x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100"
             x-transition:leave-end="opacity-0" @click="sidebarOpen = false"
-            class="fixed inset-0 bg-black/50 z-40 md:hidden">
+            class="fixed inset-0 bg-black/50 z-40 lg:hidden">
         </div>
 
-        <main class="flex-1 flex flex-col min-w-0 overflow-hidden">
+        <main class="flex min-w-0 flex-1 flex-col relative lg:overflow-hidden">
 
             <div class="flex-1 p-4 md:p-8 pt-5 md:pt-8 overflow-y-auto">
                 {{-- HEADER DENGAN HAMBURGER INTEGRATED --}}
@@ -29,7 +29,7 @@
                     <div class="flex items-center gap-4">
                         {{-- Tombol Hamburger Mobile --}}
                         <button @click="sidebarOpen = true"
-                            class="md:hidden p-2 rounded-xl bg-white dark:bg-gray-800 shadow-sm border dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                            class="lg:hidden p-2 rounded-xl bg-white dark:bg-gray-800 shadow-sm border dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
                             <svg class="w-6 h-6 text-gray-700 dark:text-gray-200" fill="none" stroke="currentColor"
                                 viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"

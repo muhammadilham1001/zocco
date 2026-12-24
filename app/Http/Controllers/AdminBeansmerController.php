@@ -3,11 +3,13 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\BeanCategory;
 use App\Models\CoffeeBean;
 use App\Models\Merchandise;
 use App\Models\Outlet;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class AdminBeansmerController extends Controller
 {
@@ -59,6 +61,7 @@ class AdminBeansmerController extends Controller
         $request->validate([
             'name'            => 'required',
             'origin'          => 'required',
+            'category'        => $this->beanCategoryRules($request),
             'price_250g'      => 'required|numeric',
             'global_stock_kg' => 'required|integer',
             'image'           => 'nullable|image|max:10048'
@@ -70,9 +73,14 @@ class AdminBeansmerController extends Controller
                 $imagePath = $request->file('image')->store('uploads/beans', 'public');
             }
 
+            if (! $request->routeIs('operations.beans.*')) {
+                BeanCategory::firstOrCreate(['name' => $request->input('category')]);
+            }
+
             CoffeeBean::create([
                 'name'            => $request->name,
                 'origin'          => $request->origin,
+                'category'        => $request->category,
                 'price_250g'      => $request->price_250g,
                 'global_stock_kg' => $request->global_stock_kg,
                 'image_url'       => $imagePath,
@@ -90,12 +98,17 @@ class AdminBeansmerController extends Controller
         $request->validate([
             'name'            => 'required',
             'origin'          => 'required',
+            'category'        => $this->beanCategoryRules($request),
             'price_250g'      => 'required|numeric',
             'global_stock_kg' => 'required|integer',
             'image'           => 'nullable|image|max:10048'
         ], $this->customMessages(), $this->customAttributes());
 
-        $data = $request->only(['name', 'origin', 'price_250g', 'global_stock_kg']);
+        $data = $request->only(['name', 'origin', 'category', 'price_250g', 'global_stock_kg']);
+
+        if (! $request->routeIs('operations.beans.*')) {
+            BeanCategory::firstOrCreate(['name' => $request->input('category')]);
+        }
 
         if ($request->hasFile('image')) {
             if ($bean->image_url) { Storage::disk('public')->delete($bean->image_url); }
@@ -104,6 +117,21 @@ class AdminBeansmerController extends Controller
 
         $bean->update($data);
         return back()->with('success', 'Biji Kopi berhasil diperbarui!');
+    }
+
+    /**
+     * Operations users can only use categories managed by a manager.
+     *
+     * @return array<int, string|\Illuminate\Validation\Rules\Exists>
+     */
+    private function beanCategoryRules(Request $request): array
+    {
+        $rules = ['required', 'string', 'max:100'];
+        if ($request->routeIs('operations.beans.*')) {
+            $rules[] = Rule::exists('bean_categories', 'name');
+        }
+
+        return $rules;
     }
 
     public function destroyBean($id)

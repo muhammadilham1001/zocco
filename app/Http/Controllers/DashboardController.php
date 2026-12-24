@@ -8,15 +8,14 @@ use App\Models\Outlet;
 use App\Models\Gallery;
 use App\Models\Setting;
 use App\Models\CoffeeBean;
+use App\Models\BeanCategory;
 use App\Models\HeroSetting;
 use App\Models\Merchandise;
 use App\Models\Reservation;
 use App\Models\ReservationItem;
+use App\Services\EmailNotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Mail;
-use App\Mail\ReservationNotification;
-use Illuminate\Support\Facades\Storage;
 
 class DashboardController extends Controller
 {
@@ -40,38 +39,34 @@ class DashboardController extends Controller
     /**
      * Menampilkan Halaman Riwayat & Form Reservasi User
      */
-  public function reservasi(Request $request)
-{
-    if (!Auth::check()) {
-        return redirect()->route('login')->with('error', 'Silakan login terlebih dahulu.');
+    public function reservasi(Request $request)
+    {
+        $outlets = Outlet::all();
+        $menus = Menu::where('is_available', true)->get();
+        $query = Reservation::with(['outlet', 'items.menu']);
+
+        if (Auth::check()) {
+            $query->where('user_id', Auth::id());
+            $hasReservations = Reservation::where('user_id', Auth::id())->exists();
+        } else {
+            $query->whereRaw('1 = 0');
+            $hasReservations = false;
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        $reservations = $query->orderByDesc('created_at')->paginate(10);
+        $reservations->appends($request->all());
+
+        return view('user-reservation', compact('outlets', 'reservations', 'menus', 'hasReservations'));
     }
-
-    $outlets = Outlet::all();
-    $menus = Menu::where('is_available', true)->get();
-
-    // 1. Inisialisasi Query dengan Eager Loading
-    $query = Reservation::where('user_id', Auth::id())
-                ->with(['outlet', 'items.menu']);
-
-    // 2. Terapkan Filter Status jika dipilih
-    if ($request->filled('status')) {
-        $query->where('status', $request->status);
-    }
-
-    // 3. Urutkan berdasarkan yang TERBARU dibuat (created_at)
-    // Kemudian bagi per 5 atau 10 data
-    $reservations = $query->orderBy('created_at', 'desc')->paginate(10);
-
-    // 4. Pertahankan parameter status di link pagination
-    $reservations->appends($request->all());
-
-    return view('user-reservation', compact('outlets', 'reservations', 'menus'));
-}
 
     /**
      * Menyimpan data Reservasi dengan Kalkulasi DP Otomatis
      */
-   public function storeReservasi(Request $request)
+   public function storeReservasi(Request $request, EmailNotificationService $emailNotifications)
 {
     // 1. Validasi Input Dasar dengan Pesan Bahasa Indonesia
     $request->validate([
@@ -81,7 +76,9 @@ class DashboardController extends Controller
         'reservation_date' => 'required|date|after_or_equal:today',
         'reservation_time' => 'required',
         'guests'           => 'required|integer|min:1',
-        'phone_number'     => 'required|string',
+        'customer_name'    => 'required|string|max:255',
+        'phone_number'     => 'required|string|max:30',
+        'customer_email'   => [Auth::check() ? 'nullable' : 'required', 'email', 'max:255'],
         'payment_proof'    => 'required|image|mimes:jpeg,png,jpg|max:2048',
         'duration'         => 'required_if:reservation_type,vip|nullable|integer',
         'note'             => 'nullable|string|max:500',
@@ -96,11 +93,21 @@ class DashboardController extends Controller
         'guests.required'           => 'Jumlah tamu wajib diisi.',
         'guests.min'                => 'Jumlah tamu minimal 1 orang.',
         'phone_number.required'     => 'Nomor telepon wajib diisi.',
+        'customer_name.required'   => 'Nama pemesan wajib diisi.',
+        'customer_email.required' => 'Email diperlukan agar konfirmasi reservasi dapat dikirim.',
         'payment_proof.required'    => 'Silakan unggah bukti transfer pembayaran DP.',
         'payment_proof.image'       => 'File bukti pembayaran harus berupa gambar.',
         'payment_proof.max'         => 'Ukuran gambar maksimal adalah 2MB.',
         'area.required_if'          => 'Silakan pilih area tempat duduk (Indoor/Outdoor).',
     ]);
+
+    $outlet = Outlet::findOrFail($request->outlet_id);
+    if ($request->reservation_type === 'vip' && !$outlet->supportsVipRoom()) {
+        return redirect()->back()->withInput()->with(
+            'error',
+            'VIP Room hanya tersedia di Zocco Elpico dan Zocco Heritage. Silakan pilih salah satu outlet tersebut.'
+        );
+    }
 
     // 2. Logika Validasi Waktu (H-2 Jam & Waktu Lampau)
     $reservationDateTime = Carbon::parse($request->reservation_date . ' ' . $request->reservation_time);
@@ -155,8 +162,9 @@ class DashboardController extends Controller
         'outlet_id'        => $request->outlet_id,
         'reservation_type' => $request->reservation_type,
         'order_method'     => $request->order_method,
-        'customer_name'    => Auth::user()->name,
+        'customer_name'    => $request->customer_name,
         'phone_number'     => $request->phone_number,
+        'customer_email'   => $request->customer_email ?: Auth::user()?->email,
         'reservation_date' => $request->reservation_date,
         'reservation_time' => $request->reservation_time,
         'guests'           => $guests,
@@ -187,58 +195,48 @@ class DashboardController extends Controller
     }
 
     // 8. Notifikasi Email
-    try {
-        $outlet = Outlet::find($request->outlet_id);
-        Mail::to(Auth::user()->email)->send(new ReservationNotification($reservation, 'user'));
-        if ($outlet && $outlet->email) {
-            Mail::to($outlet->email)->send(new ReservationNotification($reservation, 'admin'));
-        }
-    } catch (\Exception $e) {
-        // Abaikan jika email gagal kirim
+    $customerEmailSent = $emailNotifications->sendReservationNotification($reservation, 'created', 'user');
+    $outletEmailSent = $emailNotifications->sendReservationNotification($reservation, 'created', 'admin');
+
+    $response = redirect()->back()->with('success', 'Reservasi Anda berhasil dibuat! Mohon tunggu konfirmasi dari admin kami.');
+    if (! $customerEmailSent || ! $outletEmailSent) {
+        $response->with('email_warning', 'Reservasi tersimpan, tetapi sebagian notifikasi email tidak terkirim. Silakan hubungi outlet jika perlu konfirmasi.');
     }
 
-    return redirect()->back()->with('success', 'Reservasi Anda berhasil dibuat! Mohon tunggu konfirmasi dari admin kami.');
+    return $response;
 }
 
     /**
      * Memperbarui status reservasi (Fitur Cancel oleh User)
      */
-    public function updateStatusReservasi(Request $request, $id)
-    {
-        $res = Reservation::where('id', $id)
-                ->where('user_id', Auth::id())
-                ->firstOrFail();
-
-        // Hanya boleh cancel jika status masih pending
-        if ($res->status === 'pending' && $request->status === 'cancelled') {
-            $res->update(['status' => 'cancelled']);
-            return redirect()->back()->with('success', 'Reservasi Anda telah dibatalkan.');
-        }
-
-        return redirect()->back()->with('error', 'Reservasi tidak dapat dibatalkan pada status ini.');
-    }
-
     /**
-     * Menghapus reservasi (Jika diperlukan/Role User)
+     * Batalkan reservasi pending dan pertahankan riwayatnya.
      */
-    public function destroyReservasi($id)
+    public function destroyReservasi($id, EmailNotificationService $emailNotifications)
     {
         $res = Reservation::where('id', $id)
                 ->where('user_id', Auth::id())
                 ->firstOrFail();
 
-        if ($res->payment_proof) {
-            Storage::disk('public')->delete($res->payment_proof);
+        if ($res->status !== 'pending') {
+            return redirect()->back()->with('error', 'Reservasi tidak dapat dibatalkan pada status ini.');
         }
 
-        $res->delete();
-        return redirect()->back()->with('success', 'Data reservasi berhasil dihapus dari riwayat.');
+        $res->update(['status' => 'cancelled']);
+        $emailSent = $emailNotifications->sendReservationNotification($res, 'cancelled', 'admin');
+        $response = redirect()->back()->with('success', 'Reservasi Anda telah dibatalkan.');
+        if (! $emailSent) {
+            $response->with('email_warning', 'Reservasi dibatalkan, tetapi email pemberitahuan ke outlet gagal dikirim.');
+        }
+
+        return $response;
     }
 
     public function allProducts()
     {
         $beans = CoffeeBean::all();
+        $beanCategories = BeanCategory::query()->withCount('beans')->orderBy('name')->get();
         $merchandises = Merchandise::all()->unique('name');
-        return view('detail-beansmer', compact('beans', 'merchandises'));
+        return view('detail-beansmer', compact('beans', 'beanCategories', 'merchandises'));
     }
 }

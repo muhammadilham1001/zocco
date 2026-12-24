@@ -12,6 +12,7 @@
         href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Poppins:wght@300;400;600&display=swap"
         rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{{ asset('css/responsive.css') }}">
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
         .font-serif {
@@ -53,16 +54,17 @@
             outline: none;
         }
     </style>
+    @include('layouts.UserTypography')
 </head>
 
-<body class="bg-slate-dark flex items-center justify-center min-h-screen p-4 relative overflow-hidden">
+<body class="bg-slate-dark flex items-start sm:items-center justify-center min-h-screen p-4 relative overflow-x-hidden overflow-y-auto">
 
     {{-- Efek Dekorasi Background --}}
-    <div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-yellow-600/10 rounded-full blur-[120px]"></div>
-    <div class="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-blue-600/5 rounded-full blur-[120px]"></div>
+    <div class="absolute top-[-10%] left-0 w-[40%] h-[40%] bg-yellow-600/10 rounded-full blur-[120px]"></div>
+    <div class="absolute bottom-[-10%] right-0 w-[40%] h-[40%] bg-blue-600/5 rounded-full blur-[120px]"></div>
 
     <main
-        class="w-full max-w-4xl glass-effect rounded-[2.5rem] overflow-hidden shadow-2xl flex flex-col md:flex-row min-h-[550px] z-10">
+        class="my-auto w-full max-w-4xl glass-effect rounded-[2rem] sm:rounded-[2.5rem] overflow-hidden shadow-2xl flex flex-col md:flex-row min-h-[550px] z-10">
 
         {{-- Sisi Kiri: Visual --}}
         {{-- Sisi Kiri: Visual --}}
@@ -111,7 +113,7 @@
                         <i data-lucide="mail"
                             class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500"></i>
                         <input type="email" name="email" value="{{ old('email') }}" placeholder="nama@email.com"
-                            required
+                            autocomplete="username" required
                             class="input-zocco w-full pl-12 pr-4 py-3.5 rounded-xl text-sm @error('email') border-red-500 @enderror">
                     </div>
                 </div>
@@ -126,13 +128,32 @@
                     <div class="relative">
                         <i data-lucide="lock"
                             class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500"></i>
-                        <input type="password" name="password" placeholder="••••••••" required
-                            class="input-zocco w-full pl-12 pr-4 py-3.5 rounded-xl text-sm">
+                        <input id="login-password" type="password" name="password" autocomplete="current-password"
+                            placeholder="••••••••" required
+                            class="input-zocco w-full pl-12 pr-12 py-3.5 rounded-xl text-sm">
+                        <button id="toggle-password" type="button"
+                            class="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-2 text-gray-400 transition hover:text-yellow-zocco focus:outline-none focus:ring-2 focus:ring-yellow-600"
+                            aria-label="Tampilkan password" aria-pressed="false">
+                            <svg data-password-icon="eye" class="h-4 w-4" xmlns="http://www.w3.org/2000/svg"
+                                fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                            </svg>
+                            <svg data-password-icon="eye-off" class="hidden h-4 w-4" xmlns="http://www.w3.org/2000/svg"
+                                fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M3 3l18 18M10.585 10.587a2 2 0 002.828 2.828" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9.88 5.09A10.94 10.94 0 0112 4.9c4.478 0 8.268 2.943 9.542 7a10.97 10.97 0 01-4.12 5.57M6.61 6.61A10.97 10.97 0 002.458 12c1.274 4.057 5.065 7 9.542 7 1.15 0 2.25-.2 3.28-.56" />
+                            </svg>
+                        </button>
                     </div>
                 </div>
 
                 <button type="submit"
-                    class="bg-yellow-zocco hover:bg-yellow-700 text-white w-full py-4 rounded-xl font-bold text-xs uppercase tracking-[0.2em] transition-all transform active:scale-95 shadow-xl shadow-yellow-900/20 mt-4">
+                    class="bg-yellow-zocco hover:bg-yellow-700 text-white w-full py-3 sm:py-4 rounded-xl font-bold text-[10px] sm:text-xs uppercase tracking-[0.15em] sm:tracking-[0.2em] transition-all transform active:scale-95 shadow-xl shadow-yellow-900/20 mt-4">
                     Masuk Sekarang
                 </button>
             </form>
@@ -156,6 +177,17 @@
 
     <script>
         lucide.createIcons();
+
+        const passwordInput = document.getElementById('login-password');
+        const passwordToggle = document.getElementById('toggle-password');
+        passwordToggle.addEventListener('click', () => {
+            const showPassword = passwordInput.type === 'password';
+            passwordInput.type = showPassword ? 'text' : 'password';
+            passwordToggle.setAttribute('aria-pressed', String(showPassword));
+            passwordToggle.setAttribute('aria-label', showPassword ? 'Sembunyikan password' : 'Tampilkan password');
+            passwordToggle.querySelector('[data-password-icon="eye"]').classList.toggle('hidden', showPassword);
+            passwordToggle.querySelector('[data-password-icon="eye-off"]').classList.toggle('hidden', !showPassword);
+        });
     </script>
 </body>
 

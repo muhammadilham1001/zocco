@@ -1,3 +1,4 @@
+@if (auth()->check() && auth()->user()->isAdmin())
 {{-- Full Code SidebarAdmin.blade.php --}}
 <aside {{-- Perbaikan: Memastikan x-show sinkron dengan ukuran layar --}} x-show="window.innerWidth < 1024 ? sidebarOpen : true"
     @resize.window="sidebarOpen = window.innerWidth < 1024 ? false : true"
@@ -20,7 +21,7 @@
                     Z
                 </div>
                 <div>
-                    <h2 class="text-base font-serif italic tracking-tighter text-white leading-none">Zocco Coffee</h2>
+                    <h2 class="text-base font-serif italic tracking-tighter text-white leading-none">Zocco Group</h2>
                     <p class="text-[8px] text-gray-500 uppercase tracking-widest mt-1">Admin Panel</p>
                 </div>
             </div>
@@ -33,19 +34,30 @@
         </div>
 
         {{-- Profil Administrator (Posisi Atas) --}}
-        <div class="mb-8 p-3 rounded-2xl bg-white/5 border border-white/10 flex items-center space-x-3 flex-shrink-0">
+        <div class="mb-8 p-3 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-between gap-3 flex-shrink-0">
             <div class="relative flex-shrink-0">
                     <img src="{{ asset('icon.png') }}" class="w-10 h-10 rounded-xl object-cover">
                 <div class="absolute -bottom-1 -right-1 w-3 h-3 bg-green-500 border-2 border-slate-950 rounded-full">
                 </div>
             </div>
             <div class="flex-1 min-w-0">
-                <p class="text-xs font-bold text-white truncate">Administrator</p>
+                <p class="text-xs font-bold text-white truncate">{{ auth()->user()->name }}</p>
                 <div class="flex items-center">
                     <span class="w-1.5 h-1.5 bg-green-500 rounded-full mr-1.5"></span>
                     <p class="text-[9px] text-gray-400 uppercase tracking-widest">Online</p>
                 </div>
             </div>
+            <button type="button" data-theme-toggle aria-pressed="false" aria-label="Ganti ke tema gelap"
+                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-400 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                title="Ganti ke tema gelap">
+                <svg data-theme-icon="moon" class="hidden h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9 9 0 1020.354 15.354z" />
+                </svg>
+                <svg data-theme-icon="sun" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364-.707-.707M6.343 6.343l-.707-.707m12.728 0-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
+                <span data-theme-toggle-label class="sr-only">Mode terang</span>
+            </button>
         </div>
 
         {{-- Navigasi Utama --}}
@@ -133,6 +145,32 @@
                 <i data-lucide="settings" class="w-4 h-4"></i>
                 <span>Sistem</span>
             </a>
+
+            <div class="px-3 pb-2 pt-5 text-[9px] font-bold uppercase tracking-[0.2em] text-gray-500">HR & Operasional</div>
+            @foreach ([
+                'employees' => 'Data Staf',
+                'schedules' => 'Jadwal Shift',
+                'maintenance' => 'Maintenance',
+                'briefings' => 'Point Briefing',
+                'leave' => 'Pengajuan Libur',
+                'attendance' => 'Presensi Fingerprint',
+                'payroll' => 'Slip Gaji / Payroll',
+                'payroll-bonuses' => 'Atur Bonus Karyawan',
+                'spv-schedule' => 'Jadwal SPV / Manager',
+                'spv-assignments' => 'Pengaturan Outlet SPV',
+                'approvals' => 'Approval Leader',
+                'warnings' => 'SP & Evaluasi KPI',
+            ] as $module => $label)
+                @php($module_active = request()->routeIs('hr.operations.index') && request()->route('module') === $module)
+                <a href="{{ route('hr.operations.index', ['module' => $module]) }}"
+                    @if ($module_active) aria-current="page" @endif
+                    class="{{ $base_classes }} {{ $module_active ? $active_classes : $default_classes }}">
+                    @if ($module_active)
+                        <div class="absolute left-0 w-1 h-4 bg-yellow-600 rounded-r-full"></div>
+                    @endif
+                    <span>{{ $label }}</span>
+                </a>
+            @endforeach
         </nav>
 
         {{-- Footer: Logout --}}
@@ -184,3 +222,4 @@
         border-radius: 10px;
     }
 </style>
+@endif

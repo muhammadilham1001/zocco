@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
+use App\Models\BeanCategory;
 use App\Models\CoffeeBean;
 use App\Models\Merchandise;
 use App\Models\Outlet;
@@ -17,6 +18,7 @@ class ProductSeeder extends Seeder
             ['name' => 'Arabica Gayo Wine'],
             [
                 'origin' => 'Aceh',
+                'category' => 'Arabika',
                 'global_stock_kg' => 50,
                 'price_250g' => 120000.00,
             ]
@@ -26,10 +28,14 @@ class ProductSeeder extends Seeder
             ['name' => 'Robusta Dampit'],
             [
                 'origin' => 'Malang',
+                'category' => 'Robusta',
                 'global_stock_kg' => 80,
                 'price_250g' => 95000.00,
             ]
         );
+
+        BeanCategory::firstOrCreate(['name' => $arabica->category]);
+        BeanCategory::firstOrCreate(['name' => $robusta->category]);
 
         // 2. DATA MERCHANDISE
         // Ambil kategori secara dinamis (Cari yang pertama ditemukan dengan nama tersebut)
@@ -61,8 +67,8 @@ class ProductSeeder extends Seeder
 
         // 3. PENGISIAN STOK OUTLET (Relasi Many-to-Many)
         // Kita ambil semua outlet agar mendapatkan Hash ID mereka
-        $zoccoH = Outlet::where('name', 'LIKE', '%Zocco Heritage%')->first();
-        $madbaker = Outlet::where('name', 'LIKE', '%Madbaker%')->first(); 
+        $zoccoH = Outlet::where('code', 'HERITAGE')->first();
+        $madbaker = Outlet::where('code', 'MAD_BAKER')->first();
 
         // Sinkronisasi stok menggunakan ID Hash yang didapat dari database
         if ($zoccoH && $madbaker) {

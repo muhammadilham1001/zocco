@@ -13,6 +13,7 @@
         rel="stylesheet">
 
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{{ asset('css/responsive.css') }}">
 
     <style>
         :root {
@@ -98,6 +99,7 @@
             scrollbar-width: none;
         }
     </style>
+    @include('layouts.UserTypography')
 </head>
 
 <body class="transition-colors duration-500 ease-in-out">
@@ -153,7 +155,7 @@
 
             <section id="kue-unik" class="mb-16">
                 <div class="flex items-center space-x-4 mb-8">
-                    <h2 class="text-6xl font-extrabold text-[var(--color-primary)]">Kue-Kue Eksentrik</h2>
+                    <h2 class="text-3xl sm:text-4xl md:text-6xl font-extrabold text-[var(--color-primary)]">Kue-Kue Eksentrik</h2>
                     <div class="h-1 w-16 bg-[var(--color-accent)] rounded-full"></div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -196,7 +198,7 @@
 
             <section id="roti-istimewa" class="mb-16">
                 <div class="flex items-center space-x-4 mb-8">
-                    <h2 class="text-6xl font-extrabold text-[var(--color-primary)]">Roti Istimewa</h2>
+                    <h2 class="text-3xl sm:text-4xl md:text-6xl font-extrabold text-[var(--color-primary)]">Roti Istimewa</h2>
                     <div class="h-1 w-16 bg-[var(--color-accent)] rounded-full"></div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -239,7 +241,7 @@
 
             <section id="minuman" class="mb-16">
                 <div class="flex items-center space-x-4 mb-8">
-                    <h2 class="text-6xl font-extrabold text-[var(--color-primary)]">Minuman</h2>
+                    <h2 class="text-3xl sm:text-4xl md:text-6xl font-extrabold text-[var(--color-primary)]">Minuman</h2>
                     <div class="h-1 w-16 bg-[var(--color-accent)] rounded-full"></div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">

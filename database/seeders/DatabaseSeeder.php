@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\User;
 use Illuminate\Database\Seeder;
-use Database\Seeders\MenuSeeder;
 use Illuminate\Support\Facades\Schema;
 
 class DatabaseSeeder extends Seeder
@@ -13,20 +12,26 @@ class DatabaseSeeder extends Seeder
     {
         Schema::disableForeignKeyConstraints();
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        try {
+            User::query()->firstOrCreate(
+                ['email' => 'test@example.com'],
+                [
+                    'name' => 'Test User',
+                    'password' => 'password',
+                ],
+            );
 
-        // Pastikan penulisan $this->call seperti ini
-        $this->call([
-            OutletSeeder::class,
-            CategorySeeder::class,
-            MenuSeeder::class,
-            ProductSeeder::class,
-            UserSeeder::class,
-        ]);
-
-        Schema::enableForeignKeyConstraints();
+            $this->call([
+                OutletSeeder::class,
+                DivisionSeeder::class,
+                CategorySeeder::class,
+                MenuSeeder::class,
+                ProductSeeder::class,
+                UserSeeder::class,
+                AttendanceReportEmployeeSeeder::class,
+            ]);
+        } finally {
+            Schema::enableForeignKeyConstraints();
+        }
     }
 }

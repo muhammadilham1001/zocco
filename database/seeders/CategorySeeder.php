@@ -2,27 +2,34 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
-use App\Models\Outlet;
 use App\Models\Category;
+use App\Models\Outlet;
+use Illuminate\Database\Seeder;
 
 class CategorySeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. Ambil outlet berdasarkan nama agar mendapatkan ID Hash yang benar
-        $zocco = Outlet::where('name', 'LIKE', '%Zocco Heritage%')->first();
-        $madbaker = Outlet::where('name', 'LIKE', '%Madbaker%')->first();
+        $zocco = Outlet::where('code', 'HERITAGE')->first();
+        $madbaker = Outlet::where('code', 'MAD_BAKER')->first();
 
         // 2. Cek apakah outlet ditemukan untuk menghindari error "null"
         if ($zocco) {
-            Category::create(['outlet_id' => $zocco->id, 'name' => 'Coffee']);
-            Category::create(['outlet_id' => $zocco->id, 'name' => 'Pastry']);
+            Category::updateOrCreate(
+                ['outlet_id' => $zocco->id, 'name' => 'Coffee'],
+            );
+            Category::updateOrCreate(
+                ['outlet_id' => $zocco->id, 'name' => 'Pastry'],
+            );
         }
 
         if ($madbaker) {
-            Category::create(['outlet_id' => $madbaker->id, 'name' => 'Manual Brew']);
-            Category::create(['outlet_id' => $madbaker->id, 'name' => 'Dessert']);
+            Category::updateOrCreate(
+                ['outlet_id' => $madbaker->id, 'name' => 'Manual Brew'],
+            );
+            Category::updateOrCreate(
+                ['outlet_id' => $madbaker->id, 'name' => 'Dessert'],
+            );
         }
     }
 }

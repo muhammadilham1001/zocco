@@ -10,38 +10,230 @@
         "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
         "Noto Color Emoji";
 }
-.dark-mode {
-    background-color: #1a202c;
-    color: #e2e8f0;
+
+@media screen {
+html.dark body.dark-mode {
+    --admin-bg: #0b1423;
+    --admin-surface: #111e31;
+    --admin-surface-raised: #182940;
+    --admin-border: #34445b;
+    --admin-text: #edf2f8;
+    --admin-text-secondary: #c1ccda;
+    --admin-text-muted: #93a2b7;
+    background-color: var(--admin-bg);
+    color: var(--admin-text);
+    color-scheme: dark;
 }
 
-.dark-mode .bg-white {
-    background-color: #2d3748;
-    color: #e2e8f0;
+html.dark body.dark-mode :is(
+    [class~="bg-white"],
+    [class~="bg-gray-50"],
+    [class~="bg-slate-50"],
+    [class~="bg-gray-800"],
+    [class~="dark:bg-gray-800"]
+) {
+    background-color: var(--admin-surface);
+    color: var(--admin-text);
 }
 
-.dark-mode .bg-gray-100 {
-    background-color: #1a202c;
+html.dark body.dark-mode :is(
+    [class~="bg-gray-100"],
+    [class~="bg-gray-900"],
+    [class~="dark:bg-gray-900"]
+) {
+    background-color: var(--admin-bg);
 }
 
-.dark-mode .bg-gray-200 {
-    background-color: #2d3748;
+html.dark body.dark-mode :is(
+    [class~="bg-gray-200"],
+    [class~="bg-gray-300"],
+    [class~="bg-gray-700"],
+    [class~="bg-gray-700/30"],
+    [class~="bg-gray-700/50"],
+    [class~="bg-gray-800/50"],
+    [class~="dark:bg-gray-700"],
+    [class~="dark:bg-gray-700/30"]
+) {
+    background-color: var(--admin-surface-raised);
 }
 
-.dark-mode .border-gray-200 {
-    border-color: #4a5568;
+html.dark body.dark-mode :is(
+    [class~="text-gray-900"],
+    [class~="text-gray-800"],
+    [class~="text-gray-700"],
+    [class~="text-gray-600"],
+    [class~="dark:text-gray-100"],
+    [class~="dark:text-gray-200"]
+) {
+    color: var(--admin-text);
 }
 
-.dark-mode .text-gray-500 {
-    color: #a0aec0;
+html.dark body.dark-mode :is(
+    [class~="text-gray-500"],
+    [class~="text-gray-400"]
+) {
+    color: var(--admin-text-muted);
 }
 
-.dark-mode .text-gray-700 {
-    color: #cbd5e0;
+html.dark body.dark-mode :is(
+    [class~="text-gray-300"],
+    [class~="dark:text-gray-300"]
+) {
+    color: var(--admin-text-secondary);
 }
 
-.dark-mode .text-gray-900 {
-    color: #e2e8f0;
+html.dark body.dark-mode :is(
+    [class~="border-gray-100"],
+    [class~="border-gray-200"],
+    [class~="border-gray-300"],
+    [class~="border-gray-400"],
+    [class~="border-gray-600"],
+    [class~="border-gray-700"],
+    [class~="border-gray-800"],
+    [class~="border-blue-200"],
+    [class~="border-yellow-200"],
+    [class~="border-amber-100"],
+    [class~="border-slate-200"],
+    [class~="dark:border-gray-700"]
+) {
+    border-color: var(--admin-border);
+}
+
+html.dark body.dark-mode :is(
+    [class~="bg-blue-50"],
+    [class~="bg-blue-100"],
+    [class~="bg-indigo-50"],
+    [class~="bg-purple-100"],
+    [class~="bg-orange-100"]
+) {
+    background-color: #102b3b;
+}
+
+html.dark body.dark-mode :is(
+    [class~="bg-green-50"],
+    [class~="bg-green-100"],
+    [class~="bg-emerald-50"]
+) {
+    background-color: #132d2b;
+}
+
+html.dark body.dark-mode :is(
+    [class~="bg-yellow-50"],
+    [class~="bg-yellow-100"],
+    [class~="bg-amber-50"],
+    [class~="bg-orange-50"]
+) {
+    background-color: #352a1b;
+}
+
+html.dark body.dark-mode :is(
+    [class~="bg-red-50"],
+    [class~="bg-red-100"],
+    [class~="bg-rose-50"]
+) {
+    background-color: #351d27;
+}
+
+html.dark body.dark-mode :is(
+    [class~="text-blue-300"],
+    [class~="text-blue-400"],
+    [class~="text-blue-500"],
+    [class~="text-blue-600"],
+    [class~="text-blue-700"],
+    [class~="text-blue-800"],
+    [class~="text-indigo-400"],
+    [class~="text-indigo-600"],
+    [class~="text-indigo-900"]
+) {
+    color: #bfdbfe;
+}
+
+html.dark body.dark-mode [class~="text-purple-700"] {
+    color: #dfcffd;
+}
+
+html.dark body.dark-mode :is(
+    [class~="text-green-400"],
+    [class~="text-green-600"],
+    [class~="text-green-700"],
+    [class~="text-green-800"],
+    [class~="text-emerald-400"],
+    [class~="text-emerald-600"]
+) {
+    color: #b4e5d4;
+}
+
+html.dark body.dark-mode :is(
+    [class~="text-amber-600"],
+    [class~="text-amber-800"],
+    [class~="text-amber-900"],
+    [class~="text-orange-600"],
+    [class~="text-orange-800"],
+    [class~="text-yellow-300"],
+    [class~="text-yellow-500"],
+    [class~="text-yellow-600"],
+    [class~="text-yellow-700"],
+    [class~="text-yellow-800"]
+) {
+    color: #f5dfb2;
+}
+
+html.dark body.dark-mode :is(
+    [class~="text-red-400"],
+    [class~="text-red-500"],
+    [class~="text-red-600"],
+    [class~="text-red-700"],
+    [class~="text-red-800"]
+) {
+    color: #f6c2ce;
+}
+
+html.dark body.dark-mode input:not([type="checkbox"]):not([type="radio"]),
+html.dark body.dark-mode select,
+html.dark body.dark-mode textarea {
+    background-color: #0c192b;
+    border-color: #41536b;
+    color: var(--admin-text);
+}
+
+html.dark body.dark-mode input::placeholder,
+html.dark body.dark-mode textarea::placeholder {
+    color: var(--admin-text-muted);
+}
+
+html.dark body.dark-mode input::file-selector-button {
+    background-color: #29384d;
+    color: var(--admin-text-secondary);
+}
+
+html.dark body.dark-mode :is(
+    [class~="hover:bg-gray-50"],
+    [class~="hover:bg-gray-100"],
+    [class~="hover:bg-gray-200"],
+    [class~="hover:bg-gray-300"]
+):hover {
+    background-color: var(--admin-surface-raised);
+}
+
+html.dark body.dark-mode [class~="hover:bg-green-50"]:hover,
+html.dark body.dark-mode [class~="hover:bg-emerald-50"]:hover {
+    background-color: #132d2b;
+}
+
+html.dark body.dark-mode [class~="hover:bg-sky-50"]:hover,
+html.dark body.dark-mode [class~="hover:bg-blue-50"]:hover {
+    background-color: #102b3b;
+}
+
+html.dark body.dark-mode [class~="hover:bg-red-50"]:hover,
+html.dark body.dark-mode [class~="hover:bg-red-100"]:hover {
+    background-color: #351d27;
+}
+
+html.dark body.dark-mode [class~="hover:bg-orange-50"]:hover,
+html.dark body.dark-mode [class~="hover:bg-amber-50"]:hover {
+    background-color: #352a1b;
+}
 }
 
 .active-link {

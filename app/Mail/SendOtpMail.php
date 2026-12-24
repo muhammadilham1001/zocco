@@ -3,56 +3,24 @@
 namespace App\Mail;
 
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
-use Illuminate\Mail\Mailables\Content;
-use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 
 class SendOtpMail extends Mailable
 {
     use Queueable, SerializesModels;
 
-    /**
-     * Create a new message instance.
-     */
-public $otp;
+    public function __construct(
+        public string $otp,
+        public string $purpose,
+    ) {}
 
-public function __construct($otp) {
-    $this->otp = $otp;
-}
-
-public function build() {
-    return $this->subject('Kode Verifikasi Zocco Coffee')
-                ->html("<h1>Kode OTP Anda: <b>{$this->otp}</b></h1><p>Jangan berikan kode ini kepada siapapun.</p>");
-}
-    /**
-     * Get the message envelope.
-     */
-    public function envelope(): Envelope
+    public function build(): static
     {
-        return new Envelope(
-            subject: 'Send Otp Mail',
-        );
-    }
+        $subject = $this->purpose === 'registration'
+            ? 'Verifikasi Akun Zocco Coffee'
+            : 'Reset Password Zocco Coffee';
 
-    /**
-     * Get the message content definition.
-     */
-    public function content(): Content
-    {
-        return new Content(
-            view: 'view.name',
-        );
-    }
-
-    /**
-     * Get the attachments for the message.
-     *
-     * @return array<int, \Illuminate\Mail\Mailables\Attachment>
-     */
-    public function attachments(): array
-    {
-        return [];
+        return $this->subject($subject)->view('emails.otp-code');
     }
 }

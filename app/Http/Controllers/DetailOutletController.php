@@ -30,7 +30,16 @@ public function DetailMenu($id) {
     
     // Ambil SEMUA menu tanpa batas untuk halaman detail
     $menus = \App\Models\Menu::where('outlet_id', $id)->with('category')->get();
+    $featuredMenuData = $menus->take(5)->map(fn ($menu) => [
+        'id' => $menu->id,
+        'name' => $menu->name,
+        'image' => $menu->image_url ? asset('storage/'.$menu->image_url) : null,
+        'description' => $menu->description,
+        'price' => number_format((float) $menu->price, 0, ',', '.'),
+        'category' => $menu->category?->name ?? 'Menu',
+        'available' => (bool) $menu->is_available,
+    ])->values();
 
-    return view('detail-menu', compact('outlet', 'categories', 'menus'));
+    return view('detail-menu', compact('outlet', 'categories', 'menus', 'featuredMenuData'));
 }
 }

@@ -5,11 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\Outlet;
 use App\Models\Reservation;
 use App\Models\ReservationItem;
+use App\Services\EmailNotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage; // Tambahkan ini
-use App\Mail\ReservationNotification; 
 
 class AdminReservasiController extends Controller
 {
@@ -41,13 +40,14 @@ public function reservation()
     ));
 }
 
-public function store(Request $request)
+public function store(Request $request, EmailNotificationService $emailNotifications)
     {
         // 1. Validasi Input
         $request->validate([
             'outlet_id'        => 'required|exists:outlets,id',
             'customer_name'    => 'required|string|max:255',
             'phone_number'     => 'required',
+            'customer_email'   => 'nullable|email|max:255',
             'reservation_date' => 'required|date',
             'reservation_time' => 'required',
             'reservation_type' => 'required|in:reguler,vip',
@@ -58,6 +58,14 @@ public function store(Request $request)
             'cart_data'        => 'nullable|string', // Data JSON dari keranjang belanja
             'dp'               => 'nullable|numeric',
         ]);
+
+        $outlet = Outlet::findOrFail($request->outlet_id);
+        if ($request->reservation_type === 'vip' && !$outlet->supportsVipRoom()) {
+            return redirect()->back()->withInput()->with(
+                'error',
+                'VIP Room hanya tersedia di Zocco Elpico dan Zocco Heritage.'
+            );
+        }
 
         try {
             // 2. Logika Upload Gambar Bukti DP (Jika ada)
@@ -74,6 +82,7 @@ public function store(Request $request)
                 'outlet_id'        => $request->outlet_id,
                 'customer_name'    => $request->customer_name,
                 'phone_number'     => $request->phone_number,
+                'customer_email'   => $request->customer_email,
                 'reservation_date' => $request->reservation_date,
                 'reservation_time' => $request->reservation_time,
                 'reservation_type' => $request->reservation_type,
@@ -105,8 +114,6 @@ public function store(Request $request)
                 }
             }
 
-            return redirect()->back()->with('success', 'Reservasi Berhasil! Data menu dan bukti DP telah tersimpan di database.');
-
         } catch (\Exception $e) {
             // Jika database gagal, hapus gambar yang baru saja diupload agar tidak memenuhi storage
             if ($path) {
@@ -114,38 +121,49 @@ public function store(Request $request)
             }
             return redirect()->back()->with('error', 'Terjadi kesalahan sistem: ' . $e->getMessage());
         }
+
+        $customerEmailSent = $emailNotifications->sendReservationNotification($reservation, 'created', 'user');
+        $outletEmailSent = $emailNotifications->sendReservationNotification($reservation, 'created', 'admin');
+        $response = redirect()->back()->with('success', 'Reservasi Berhasil! Data menu dan bukti DP telah tersimpan di database.');
+        if (! $customerEmailSent || ! $outletEmailSent) {
+            $response->with('email_warning', 'Reservasi tersimpan, tetapi sebagian notifikasi email tidak terkirim.');
+        }
+
+        return $response;
     }
-    public function updatePaymentStatus(Request $request, $id)
+    public function updatePaymentStatus(Request $request, $id, EmailNotificationService $emailNotifications)
     {
         $reservation = Reservation::findOrFail($id);
+        $paymentStatusChanged = $reservation->payment_status !== $request->payment_status;
         $reservation->update([
             'payment_status' => $request->payment_status
         ]);
 
-        return redirect()->back()->with('success', 'Status pembayaran berhasil diperbarui.');
+        $response = redirect()->back()->with('success', 'Status pembayaran berhasil diperbarui.');
+        if ($paymentStatusChanged && ! $emailNotifications->sendReservationNotification($reservation, 'payment_changed', 'user')) {
+            $response->with('email_warning', 'Status pembayaran tersimpan, tetapi email pelanggan gagal dikirim.');
+        }
+
+        return $response;
     }
 
-    public function updateStatus(Request $request, $id)
+    public function updateStatus(Request $request, $id, EmailNotificationService $emailNotifications)
     {
         $reservation = Reservation::with('user', 'outlet')->findOrFail($id);
         $newStatus = strtolower($request->status);
+        $statusChanged = $reservation->status !== $newStatus;
 
         $reservation->update([
             'status' => $newStatus,
             'rejection_reason' => ($newStatus === 'cancelled') ? $request->rejection_reason : null
         ]);
 
-        try {
-            $recipientEmail = $reservation->user ? $reservation->user->email : null;
-            if ($recipientEmail) {
-                Mail::to($recipientEmail)->send(new ReservationNotification($reservation));
-            }
-            $message = 'Status reservasi diperbarui.';
-        } catch (\Exception $e) {
-            $message = 'Status diperbarui, email gagal dikirim.';
+        $response = redirect()->back()->with('success', 'Status reservasi diperbarui.');
+        if ($statusChanged && ! $emailNotifications->sendReservationNotification($reservation, 'status_changed', 'user')) {
+            $response->with('email_warning', 'Status reservasi tersimpan, tetapi email pelanggan gagal dikirim.');
         }
 
-        return redirect()->back()->with('success', $message);
+        return $response;
     }
 
     public function destroy($id)

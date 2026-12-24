@@ -7,6 +7,7 @@
     <title>Zocco Coffee & Roastery</title>
     <!-- TailwindCSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{{ asset('css/responsive.css') }}">
     <!-- AlpineJS -->
     <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
     <!-- ScrollReveal -->
@@ -35,6 +36,7 @@
             animation: pulse-slow 8s ease-in-out infinite;
         }
     </style>
+    @include('layouts.UserTypography')
 </head>
 
 <body class="font-sans bg-gray-50 text-gray-900">
@@ -81,7 +83,7 @@
             'https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&w=1950&q=80',
             'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1950&q=80'
         ]
-    }" x-init="setInterval(() => { active = (active + 1) % slides.length }, 4000)" class="relative h-screen overflow-hidden mt-16">
+    }" x-init="setInterval(() => { active = (active + 1) % slides.length }, 4000)" class="relative h-[75vh] min-h-[32rem] md:h-screen overflow-hidden mt-16">
 
         <!-- Slides -->
         <template x-for="(slide, index) in slides" :key="index">
@@ -90,15 +92,15 @@
                 <div
                     class="absolute inset-0 bg-gradient-to-b from-black/60 via-black/30 to-black/70 
                             flex flex-col justify-center items-center text-center text-white px-4">
-                    <h1 class="text-4xl md:text-6xl font-bold mb-4 drop-shadow-lg tracking-wide">
+                    <h1 class="text-3xl sm:text-4xl md:text-6xl font-bold mb-4 drop-shadow-lg tracking-wide">
                         Nikmati Setiap Seduhan
                     </h1>
-                    <p class="text-lg md:text-2xl mb-6 drop-shadow-md">
+                    <p class="text-base sm:text-lg md:text-2xl mb-6 drop-shadow-md">
                         Kopi spesial & vibes cozy di Zocco Coffee
                     </p>
                     <a href="#menu"
-                        class="bg-yellow-600 hover:bg-yellow-700 px-6 py-3 rounded-full 
-                               text-white font-semibold shadow-lg transition transform hover:scale-105">
+                        class="bg-yellow-600 hover:bg-yellow-700 px-5 sm:px-6 py-2.5 sm:py-3 rounded-full
+                               text-sm sm:text-base text-white font-semibold shadow-lg transition transform hover:scale-105">
                         Lihat Menu
                     </a>
                 </div>
@@ -115,10 +117,10 @@
     </section>
 
     <!-- Menu Section -->
-    <section id="menu" class="py-24 bg-gray-50 relative">
+    <section id="menu" class="py-16 md:py-24 bg-gray-50 relative">
         <div class="absolute inset-0 -z-10 bg-gradient-to-br from-gray-50 via-gray-100 to-gray-200"></div>
         <div class="max-w-7xl mx-auto px-4 text-center">
-            <h2 class="text-5xl font-extrabold mb-12 text-gray-900 tracking-tight">Menu Favorit Kami</h2>
+            <h2 class="text-3xl sm:text-4xl md:text-5xl font-extrabold mb-10 md:mb-12 text-gray-900 tracking-tight">Menu Favorit Kami</h2>
             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
                 <!-- Card Example -->
                 <div class="bg-white rounded-3xl shadow-lg overflow-hidden relative group hover:shadow-2xl transition">
@@ -251,7 +253,7 @@
     </section>
 
     <!-- About Section -->
-    <section id="about" class="py-24 bg-white">
+    <section id="about" class="py-16 md:py-24 bg-white">
         <div class="max-w-6xl mx-auto px-4 flex flex-col md:flex-row items-center gap-12">
             <img src="https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=800&q=80"
                 class="w-full md:w-1/2 rounded-xl shadow-lg transform hover:scale-105 transition duration-500">
@@ -272,7 +274,7 @@
     </section>
 
     <!-- Gallery Section -->
-    <section id="gallery" class="py-24 relative overflow-hidden">
+    <section id="gallery" class="py-16 md:py-24 relative overflow-hidden">
         <!-- Background Elegan -->
         <div class="absolute inset-0 -z-10">
             <!-- Gradient -->
@@ -290,7 +292,7 @@
             </div>
         </div>
         <div class="max-w-7xl mx-auto px-4 text-center">
-            <h2 class="text-5xl font-extrabold mb-16 text-gray-900 tracking-tight">Galeri Zocco Coffee</h2>
+            <h2 class="text-3xl sm:text-4xl md:text-5xl font-extrabold mb-12 md:mb-16 text-gray-900 tracking-tight">Galeri Zocco Coffee</h2>
             <!-- Masonry Grid -->
             <div class="columns-1 sm:columns-2 md:columns-3 lg:columns-4 gap-6 space-y-6" x-data="{
                 images: [
@@ -321,7 +323,7 @@
     </section>
 
     <!-- Contact Section -->
-    <section id="contact" class="py-24 bg-white">
+    <section id="contact" class="py-16 md:py-24 bg-white">
         <div class="max-w-4xl mx-auto px-4 text-center">
             <h2 class="text-3xl font-bold mb-12">Hubungi Kami</h2>
             <p class="mb-6 text-gray-700">Alamat: Jl. Kopi No.123, Malang</p>

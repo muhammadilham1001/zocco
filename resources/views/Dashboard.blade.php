@@ -12,6 +12,7 @@
         href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,700&family=Poppins:wght@300;400;500;600&display=swap"
         rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{{ asset('css/responsive.css') }}">
     <script>
         tailwind.config = {
             theme: {
@@ -129,10 +130,187 @@
         [x-cloak] {
             display: none !important;
         }
+
+        /* ===== User Menu Enhancements ===== */
+        @keyframes avatar-ring {
+            0% {
+                box-shadow: 0 0 0 0 rgba(202, 138, 4, 0.55);
+            }
+
+            70% {
+                box-shadow: 0 0 0 8px rgba(202, 138, 4, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(202, 138, 4, 0);
+            }
+        }
+
+        .avatar-pulse {
+            animation: avatar-ring 2.5s ease-out infinite;
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: -200% 0;
+            }
+
+            100% {
+                background-position: 200% 0;
+            }
+        }
+
+        .btn-shimmer {
+            background-image: linear-gradient(110deg,
+                    #ca8a04 40%,
+                    #f5c451 50%,
+                    #ca8a04 60%);
+            background-size: 200% 100%;
+            animation: shimmer 3.5s ease-in-out infinite;
+        }
+
+        @keyframes float-soft {
+
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-4px);
+            }
+        }
+
+        .float-soft {
+            animation: float-soft 3s ease-in-out infinite;
+        }
+
+        .user-chip {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .user-chip::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(120deg, transparent, rgba(202, 138, 4, 0.18), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.6s ease;
+        }
+
+        .user-chip:hover::before {
+            transform: translateX(100%);
+        }
+
+        .dropdown-item {
+            position: relative;
+            transition: all 0.25s ease;
+        }
+
+        .dropdown-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 0px;
+            background: #ca8a04;
+            transition: width 0.25s ease;
+        }
+
+        .dropdown-item:hover::before {
+            width: 3px;
+        }
+
+        .dropdown-item:hover {
+            padding-left: 1.5rem;
+        }
+
+        .modal-glow {
+            box-shadow: 0 0 0 1px rgba(202, 138, 4, 0.15), 0 25px 60px -15px rgba(0, 0, 0, 0.7),
+                0 0 80px -20px rgba(202, 138, 4, 0.25);
+        }
+
+        @keyframes rotate-border {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .modal-avatar-ring {
+            position: relative;
+        }
+
+        .modal-avatar-ring::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 9999px;
+            background: conic-gradient(from 0deg, #ca8a04, transparent 40%, #ca8a04);
+            animation: rotate-border 4s linear infinite;
+        }
+
+        .modal-avatar-ring span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .input-glow:focus {
+            box-shadow: 0 0 0 4px rgba(202, 138, 4, 0.12);
+        }
     </style>
+    @include('layouts.UserTypography')
 </head>
 
-<body x-data="{ isModalOpen: false, isMobileMenuOpen: false, userMenu: false }" class="bg-slate-950 text-gray-200 transition-colors duration-500 ease-in-out">
+@php
+    $roleDashboard = Auth::check()
+        ? match (Auth::user()->role) {
+            'admin' => ['route' => 'DashboardAdmin', 'label' => 'Dashboard Admin'],
+            'leader' => ['route' => 'leader.dashboard', 'label' => 'Dashboard Leader'],
+            'supervisor' => ['route' => 'supervisor.dashboard', 'label' => 'Dashboard Supervisor'],
+            'manager' => ['route' => 'manager.dashboard', 'label' => 'Dashboard Manager'],
+            default => null,
+        }
+        : null;
+@endphp
+
+<body x-data="{ isModalOpen: false, isMobileMenuOpen: false, userMenu: false, profileSaved: {{ session('success') ? 'true' : 'false' }} }"
+    class="bg-slate-950 text-gray-200 transition-colors duration-500 ease-in-out">
+    @if (session('success'))
+        <div x-show="profileSaved"
+            x-init="setTimeout(() => profileSaved = false, 4000)"
+            x-transition:enter="transition ease-out duration-300"
+            x-transition:enter-start="opacity-0 translate-x-8"
+            x-transition:enter-end="opacity-100 translate-x-0"
+            x-transition:leave="transition ease-in duration-200"
+            x-transition:leave-start="opacity-100 translate-x-0"
+            x-transition:leave-end="opacity-0 translate-x-8"
+            role="status" aria-live="polite"
+            class="fixed top-20 right-4 z-[10000] flex w-[calc(100%-2rem)] max-w-sm items-start gap-3 rounded-2xl border border-yellow-500/30 bg-slate-900/95 px-4 py-4 text-white shadow-2xl backdrop-blur-xl sm:right-6"
+            x-cloak>
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-yellow-500 text-slate-950">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path fill-rule="evenodd" d="M16.704 5.29a1 1 0 010 1.414l-7.5 7.5a1 1 0 01-1.414 0l-3.5-3.5a1 1 0 111.414-1.414l2.793 2.793 6.793-6.793a1 1 0 011.414 0z" clip-rule="evenodd" />
+                </svg>
+            </div>
+            <div class="min-w-0 flex-1">
+                <p class="text-sm font-bold text-yellow-400">Berhasil disimpan</p>
+                <p class="mt-1 text-xs leading-5 text-gray-300">{{ session('success') }}</p>
+            </div>
+            <button type="button" @click="profileSaved = false"
+                class="rounded-lg p-1 text-gray-500 transition-colors hover:bg-white/5 hover:text-white"
+                aria-label="Tutup notifikasi">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" />
+                </svg>
+            </button>
+        </div>
+    @endif
 
     {{-- Header dengan Glass Effect --}}
     <header
@@ -157,41 +335,113 @@
                 <a href="#about" class="hover:text-yellow-500 transition-all">About</a>
                 <a href="#gallery" class="hover:text-yellow-500 transition-all">Gallery</a>
                 <a href="#contact" class="hover:text-yellow-500 transition-all">Contact</a>
+                <a href="{{ route('user.reservation') }}" class="hover:text-yellow-500 transition-all">Reservasi</a>
 
                 @guest
                     <a href="{{ route('login') }}"
-                        class="ml-4 px-6 py-2 bg-yellow-600 text-white rounded-full hover:bg-yellow-700 transition-all shadow-lg transform hover:scale-105">Login</a>
+                        class="ml-4 px-6 py-2 btn-shimmer text-white rounded-full transition-all shadow-lg transform hover:scale-105 hover:shadow-yellow-600/40">Login</a>
                 @else
                     <div class="relative ml-4">
                         <button @click="userMenu = !userMenu"
-                            class="flex items-center space-x-2 px-3 py-1.5 bg-slate-800 rounded-full border border-white/10 hover:border-yellow-600/50 transition-all">
-                            <div
-                                class="w-8 h-8 bg-yellow-600 rounded-full flex items-center justify-center text-white font-bold text-xs shadow-inner">
-                                {{ substr(Auth::user()->name, 0, 1) }}
-                            </div>
+                            class="user-chip flex items-center space-x-2 px-3 py-1.5 bg-slate-800 rounded-full border border-white/10 hover:border-yellow-600/50 transition-all duration-300 hover:shadow-lg hover:shadow-yellow-600/10">
+                            @if (Auth::user()->avatar)
+                                <img src="{{ asset('storage/' . Auth::user()->avatar) }}" alt="{{ Auth::user()->name }}"
+                                    class="avatar-pulse w-8 h-8 rounded-full object-cover border border-yellow-600/60 shadow-inner">
+                            @else
+                                <div
+                                    class="avatar-pulse w-8 h-8 bg-yellow-600 rounded-full flex items-center justify-center text-white font-bold text-xs shadow-inner">
+                                    {{ substr(Auth::user()->name, 0, 1) }}
+                                </div>
+                            @endif
                             <span class="text-sm font-semibold text-white">{{ Auth::user()->name }}</span>
+                            <svg xmlns="http://www.w3.org/2000/svg"
+                                class="h-3 w-3 text-gray-400 transition-transform duration-300"
+                                :class="userMenu ? 'rotate-180 text-yellow-600' : ''" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M19 9l-7 7-7-7" />
+                            </svg>
                         </button>
 
-                        <div x-show="userMenu" @click.outside="userMenu = false" x-cloak
-                            class="absolute right-0 mt-2 w-48 bg-slate-900 rounded-xl shadow-2xl border border-white/10 overflow-hidden">
+                        <div x-show="userMenu" @click.outside="userMenu = false"
+                            x-transition:enter="transition ease-out duration-200"
+                            x-transition:enter-start="opacity-0 -translate-y-2 scale-95"
+                            x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+                            x-transition:leave="transition ease-in duration-150"
+                            x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+                            x-transition:leave-end="opacity-0 -translate-y-2 scale-95" x-cloak
+                            class="absolute right-0 mt-2 w-52 bg-slate-900 rounded-xl shadow-2xl border border-white/10 overflow-hidden origin-top-right">
+                            <div class="px-4 py-3 border-b border-white/5 bg-slate-950/40">
+                                <p class="text-[10px] uppercase tracking-widest text-gray-500">Masuk sebagai</p>
+                                <p class="text-sm font-semibold text-yellow-500 truncate">{{ Auth::user()->name }}</p>
+                            </div>
+                            @if ($roleDashboard)
+                                <a href="{{ route($roleDashboard['route']) }}"
+                                    class="dropdown-item flex items-center gap-3 px-4 py-3 text-sm font-semibold text-yellow-500 hover:bg-slate-800">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 flex-shrink-0" fill="none"
+                                        viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M3 13.5h8V3H3v10.5Zm0 7.5h8v-4.5H3V21Zm10 0h8V10h-8v11Zm0-18v4h8V3h-8Z" />
+                                    </svg>
+                                    {{ $roleDashboard['label'] }}
+                                </a>
+                            @endif
+                            @if (Auth::user()->role === 'user' && Auth::user()->employee)
+                                <a href="{{ route('hr.operations.index', ['module' => 'leave']) }}"
+                                    class="dropdown-item block px-4 py-3 text-sm text-gray-300 hover:bg-slate-800 hover:text-yellow-500">
+                                    Pengajuan Izin / Libur
+                                </a>
+                            @endif
                             <button @click="isModalOpen = true; userMenu = false"
-                                class="w-full text-left block px-4 py-3 text-sm text-gray-300 hover:bg-slate-800 hover:text-yellow-500 transition-colors">
-                                Edit Profil</button>
-                            <a href="{{ route('user.reservation') }}"
-                                class="w-full text-left block px-4 py-3 text-sm text-gray-300 hover:bg-slate-800 hover:text-yellow-500 transition-colors">
-                                Reservation</a>
+                                class="dropdown-item w-full text-left flex items-center gap-3 px-4 py-3 text-sm text-gray-300 hover:bg-slate-800 hover:text-yellow-500">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 flex-shrink-0" fill="none"
+                                    viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                </svg>
+                                Edit Profil
+                            </button>
+                            @php
+                                $cartCount = \App\Models\CartItem::where('user_id', Auth::id())->sum('quantity');
+                            @endphp
+                            <a href="{{ route('cart.index') }}" data-cart-entry
+                                class="dropdown-item w-full text-left flex items-center gap-3 px-4 py-3 text-sm text-gray-300 hover:bg-slate-800 hover:text-yellow-500 {{ $cartCount === 0 ? 'hidden' : '' }}">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 flex-shrink-0" fill="none"
+                                    viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z"></path>
+                                </svg>
+                                Keranjang Belanja
+                            </a>
+                            <a href="{{ route('orders.index') }}"
+                                class="dropdown-item w-full text-left flex items-center gap-3 px-4 py-3 text-sm text-gray-300 hover:bg-slate-800 hover:text-yellow-500">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 flex-shrink-0" fill="none"
+                                    viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                                </svg>
+                                Riwayat Pesanan
+                            </a>
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf
                                 <button type="submit"
-                                    class="w-full text-left px-4 py-3 text-sm text-red-400 hover:bg-red-900/20 border-t border-white/5">
-                                    Logout</button>
+                                    class="dropdown-item w-full text-left flex items-center gap-3 px-4 py-3 text-sm text-red-400 hover:bg-red-900/20 border-t border-white/5">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 flex-shrink-0" fill="none"
+                                        viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                                    </svg>
+                                    Logout
+                                </button>
                             </form>
                         </div>
                     </div>
                 @endguest
             </nav>
 
-            <button class="md:hidden text-gray-300 text-3xl" @click="isMobileMenuOpen = !isMobileMenuOpen">
+            <button class="md:hidden text-gray-300 text-3xl transition-transform duration-300"
+                :class="isMobileMenuOpen ? 'rotate-90 text-yellow-500' : ''"
+                @click="isMobileMenuOpen = !isMobileMenuOpen">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
@@ -199,38 +449,88 @@
             </button>
         </div>
 
-        <div x-show="isMobileMenuOpen" @click.outside="isMobileMenuOpen = false"
+        <div id="mobile-navigation" x-show="isMobileMenuOpen" @click.outside="isMobileMenuOpen = false"
+            x-transition:enter="transition ease-out duration-300"
+            x-transition:enter-start="opacity-0 -translate-y-4"
+            x-transition:enter-end="opacity-100 translate-y-0"
+            x-transition:leave="transition ease-in duration-200"
+            x-transition:leave-start="opacity-100 translate-y-0"
+            x-transition:leave-end="opacity-0 -translate-y-4"
             class="md:hidden bg-slate-900 border-t border-white/10 p-4 space-y-4 shadow-xl" x-cloak>
-            <a href="#outlets" class="block text-gray-300 font-medium">Outlets</a>
-            <a href="#produk" class="block text-gray-300 font-medium">Produk</a>
-            <a href="#about" class="block text-gray-300 font-medium">About</a>
-            <a href="#gallery" class="block text-gray-300 font-medium">Gallery</a>
-            <a href="#contact" class="block text-gray-300 font-medium">Contact</a>
+            <a href="#outlets" class="block text-gray-300 font-medium hover:text-yellow-500 transition-colors">Outlets</a>
+            <a href="#produk" class="block text-gray-300 font-medium hover:text-yellow-500 transition-colors">Produk</a>
+            <a href="#about" class="block text-gray-300 font-medium hover:text-yellow-500 transition-colors">About</a>
+            <a href="#gallery" class="block text-gray-300 font-medium hover:text-yellow-500 transition-colors">Gallery</a>
+            <a href="#contact" class="block text-gray-300 font-medium hover:text-yellow-500 transition-colors">Contact</a>
+            <a href="{{ route('user.reservation') }}" class="block text-gray-300 font-medium hover:text-yellow-500 transition-colors">Reservasi</a>
             <hr class="border-white/5">
             @guest
                 <a href="{{ route('login') }}"
-                    class="block w-full text-center px-6 py-3 bg-yellow-600 text-white rounded-xl font-bold">Login</a>
+                    class="block w-full text-center px-6 py-3 btn-shimmer text-white rounded-xl font-bold shadow-lg">Login</a>
             @else
                 <div class="space-y-3">
-                    <div class="flex items-center space-x-3 p-3 bg-slate-800 rounded-xl">
-                        <div
-                            class="w-10 h-10 bg-yellow-600 rounded-full flex items-center justify-center text-white font-bold">
-                            {{ substr(Auth::user()->name, 0, 1) }}
-                        </div>
+                    <div class="user-chip flex items-center space-x-3 p-3 bg-slate-800 rounded-xl border border-white/5">
+                        @if (Auth::user()->avatar)
+                            <img src="{{ asset('storage/' . Auth::user()->avatar) }}" alt="{{ Auth::user()->name }}"
+                                class="avatar-pulse w-10 h-10 rounded-full object-cover border border-yellow-600/60">
+                        @else
+                            <div
+                                class="avatar-pulse w-10 h-10 bg-yellow-600 rounded-full flex items-center justify-center text-white font-bold">
+                                {{ substr(Auth::user()->name, 0, 1) }}
+                            </div>
+                        @endif
                         <div>
                             <p class="text-sm font-bold text-white">{{ Auth::user()->name }}</p>
                             <p class="text-xs text-gray-500">{{ Auth::user()->email }}</p>
                         </div>
                     </div>
-                    <div class="grid grid-cols-1 gap-2">
+                    <div class="grid grid-cols-1 gap-1">
+                        @if ($roleDashboard)
+                            <a href="{{ route($roleDashboard['route']) }}" @click="isMobileMenuOpen = false"
+                                class="dropdown-item flex items-center gap-3 px-4 py-2 text-sm font-semibold text-yellow-500 hover:text-yellow-400 rounded-lg">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 flex-shrink-0" fill="none"
+                                    viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M3 13.5h8V3H3v10.5Zm0 7.5h8v-4.5H3V21Zm10 0h8V10h-8v11Zm0-18v4h8V3h-8Z" />
+                                </svg>
+                                {{ $roleDashboard['label'] }}
+                            </a>
+                        @endif
+                        @if (Auth::user()->role === 'user' && Auth::user()->employee)
+                            <a href="{{ route('hr.operations.index', ['module' => 'leave']) }}"
+                                class="dropdown-item flex items-center gap-3 px-4 py-2 text-sm text-gray-300 hover:text-yellow-500 rounded-lg">
+                                Pengajuan Izin / Libur
+                            </a>
+                        @endif
                         <button @click="isModalOpen = true; isMobileMenuOpen = false"
-                            class="text-left px-4 py-2 text-sm text-gray-300 hover:text-yellow-500">Edit Profil</button>
-                        <a href="{{ route('user.reservation') }}"
-                            class="text-left px-4 py-2 text-sm text-gray-300 hover:text-yellow-500">Reservasi</a>
+                            class="dropdown-item flex items-center gap-3 text-left px-4 py-2 text-sm text-gray-300 hover:text-yellow-500 rounded-lg">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                            </svg>
+                            Edit Profil
+                        </button>
+                        <a href="{{ route('orders.index') }}" @click="isMobileMenuOpen = false"
+                            class="dropdown-item flex items-center gap-3 px-4 py-2 text-sm text-gray-300 hover:text-yellow-500 rounded-lg">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                            </svg>
+                            Riwayat Pesanan
+                        </a>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
                             <button type="submit"
-                                class="w-full text-left px-4 py-2 text-sm text-red-400 font-bold">Logout</button>
+                                class="dropdown-item flex items-center gap-3 w-full text-left px-4 py-2 text-sm text-red-400 font-bold rounded-lg">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
+                                    stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                                </svg>
+                                Logout
+                            </button>
                         </form>
                     </div>
                 </div>
@@ -244,30 +544,88 @@
         x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
         class="fixed inset-0 z-[9999] overflow-y-auto flex items-center justify-center p-4" x-cloak>
         <div class="fixed inset-0 bg-slate-950/80 backdrop-blur-md" @click="isModalOpen = false"></div>
-        <div
-            class="relative bg-slate-900 w-full max-w-lg rounded-[2.5rem] shadow-2xl overflow-hidden border border-white/10">
-            <div class="h-2 bg-yellow-600"></div>
+        <div x-show="isModalOpen" x-transition:enter="transition ease-out duration-300 delay-75"
+            x-transition:enter-start="opacity-0 scale-90 translate-y-6"
+            x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+            x-transition:leave="transition ease-in duration-200"
+            x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-90"
+            class="relative bg-slate-900 w-full max-w-lg rounded-[2.5rem] modal-glow overflow-hidden border border-white/10">
+            <div class="h-2 btn-shimmer"></div>
             <div class="p-8 md:p-10">
                 <button @click="isModalOpen = false"
-                    class="absolute top-6 right-6 p-2 rounded-full bg-slate-800 text-gray-400 hover:text-red-500 transition-all">
+                    class="absolute top-6 right-6 p-2 rounded-full bg-slate-800 text-gray-400 hover:text-red-500 hover:rotate-90 transition-all duration-300">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
                         stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M6 18L18 6M6 6l12 12" />
                     </svg>
                 </button>
-                <div class="mb-8">
-                    <h3 class="text-3xl font-serif italic text-white mb-2">Pengaturan Profil</h3>
-                    <p class="text-gray-400 text-xs uppercase tracking-widest">Update identitas anda</p>
+
+                <div class="flex items-center gap-4 mb-8">
+                    <div class="modal-avatar-ring w-16 h-16 rounded-full flex-shrink-0">
+                        <span class="block w-full h-full bg-slate-950 rounded-full overflow-hidden">
+                            @if (Auth::check() && Auth::user()->avatar)
+                                <img id="profileAvatarPreview" src="{{ asset('storage/' . Auth::user()->avatar) }}"
+                                    alt="{{ Auth::user()->name }}" class="w-full h-full object-cover">
+                            @else
+                                <span id="profileAvatarPreview"
+                                    class="flex items-center justify-center w-full h-full text-yellow-500 font-serif italic text-2xl">
+                                    {{ Auth::check() ? substr(Auth::user()->name, 0, 1) : '?' }}
+                                </span>
+                            @endif
+                        </span>
+                    </div>
+                    <div>
+                        <h3 class="text-3xl font-serif italic text-white mb-1 float-soft">Pengaturan Profil</h3>
+                        <p class="text-gray-400 text-xs uppercase tracking-widest">Update identitas anda</p>
+                    </div>
                 </div>
-                <form method="POST" action="{{ route('profile.update') }}" class="space-y-6">
+
+                @if (session('success'))
+                    <div class="mb-6 rounded-2xl border border-yellow-600/30 bg-yellow-600/10 px-4 py-3 text-sm text-yellow-300">
+                        {{ session('success') }}
+                    </div>
+                @endif
+
+                @if ($errors->any())
+                    <div class="mb-6 rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+                        {{ $errors->first() }}
+                    </div>
+                @endif
+
+                <form method="POST" action="{{ route('profile.update') }}" enctype="multipart/form-data" class="space-y-6">
                     @csrf @method('PUT')
+                    <div class="space-y-2">
+                        <label class="block text-[10px] font-bold text-yellow-600 uppercase tracking-widest ml-1">Foto
+                            Profil</label>
+                        <label for="avatar"
+                            class="group flex items-center gap-4 cursor-pointer rounded-2xl border border-dashed border-white/15 bg-slate-950/60 p-4 transition-all hover:border-yellow-600/70 hover:bg-slate-950">
+                            <div class="relative w-14 h-14 rounded-full flex-shrink-0 overflow-hidden border-2 border-yellow-600/50">
+                                @if (Auth::check() && Auth::user()->avatar)
+                                    <img id="avatarUploadPreview" src="{{ asset('storage/' . Auth::user()->avatar) }}"
+                                        alt="Preview foto profil" class="w-full h-full object-cover">
+                                @else
+                                    <span id="avatarUploadPreview"
+                                        class="flex w-full h-full items-center justify-center bg-yellow-600 text-xl font-bold text-white">
+                                        {{ Auth::check() ? substr(Auth::user()->name, 0, 1) : '?' }}
+                                    </span>
+                                @endif
+                            </div>
+                            <div class="min-w-0">
+                                <span class="block text-sm font-bold text-white group-hover:text-yellow-500 transition-colors">Pilih foto baru</span>
+                                <span class="block mt-1 text-xs text-gray-500">JPG, PNG, atau WebP · Maks. 2 MB</span>
+                            </div>
+                        </label>
+                        <input id="avatar" type="file" name="avatar" accept="image/jpeg,image/png,image/webp"
+                            class="sr-only"
+                            onchange="previewProfileAvatar(event)">
+                    </div>
                     <div class="space-y-2">
                         <label class="block text-[10px] font-bold text-yellow-600 uppercase tracking-widest ml-1">Nama
                             Lengkap</label>
                         <input type="text" name="name" value="{{ Auth::check() ? Auth::user()->name : '' }}"
                             required
-                            class="w-full px-4 py-4 rounded-2xl bg-slate-950 border border-white/10 text-white focus:border-yellow-600 outline-none transition-all">
+                            class="input-glow w-full px-4 py-4 rounded-2xl bg-slate-950 border border-white/10 text-white focus:border-yellow-600 outline-none transition-all duration-300">
                     </div>
                     <div class="space-y-2">
                         <label
@@ -275,13 +633,13 @@
                             Email</label>
                         <input type="email" name="email" value="{{ Auth::check() ? Auth::user()->email : '' }}"
                             required
-                            class="w-full px-4 py-4 rounded-2xl bg-slate-950 border border-white/10 text-white focus:border-yellow-600 outline-none transition-all">
+                            class="input-glow w-full px-4 py-4 rounded-2xl bg-slate-950 border border-white/10 text-white focus:border-yellow-600 outline-none transition-all duration-300">
                     </div>
                     <div class="pt-6 flex flex-col sm:flex-row gap-4">
                         <button type="submit"
-                            class="flex-1 py-4 bg-yellow-600 hover:bg-yellow-700 text-white font-bold rounded-2xl shadow-lg transition-all transform hover:-translate-y-1">Simpan</button>
+                            class="flex-1 py-4 btn-shimmer text-white font-bold rounded-2xl shadow-lg transition-all transform hover:-translate-y-1 hover:shadow-yellow-600/40">Simpan</button>
                         <button type="button" @click="isModalOpen = false"
-                            class="flex-1 py-4 bg-slate-800 text-gray-300 font-bold rounded-2xl border border-white/5">Batal</button>
+                            class="flex-1 py-4 bg-slate-800 text-gray-300 font-bold rounded-2xl border border-white/5 hover:bg-slate-700 transition-all duration-300">Batal</button>
                     </div>
                 </form>
             </div>
@@ -296,7 +654,7 @@
             'https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=1950&q=80',
             'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1950&q=80'
         ]
-    }" x-init="setInterval(() => { active = (active + 1) % slides.length }, 5000)" class="relative h-screen overflow-hidden pt-16">
+    }" x-init="setInterval(() => { active = (active + 1) % slides.length }, 5000)" class="relative h-screen min-h-[34rem] overflow-hidden pt-16">
         <template x-for="(slide, index) in slides" :key="index">
             <div x-show="active===index" x-transition.opacity.duration.1500ms
                 class="absolute inset-0 bg-cover bg-center parallax-bg"
@@ -304,13 +662,13 @@
                 <div
                     class="absolute inset-0 bg-gradient-to-b from-slate-950/80 via-slate-950/40 to-slate-950 flex flex-col justify-center items-center text-center text-white px-4">
                     {{-- Judul Utama --}}
-                    <h1 class="text-7xl md:text-9xl mb-0 drop-shadow-2xl reveal font-longa leading-none uppercase">
+                    <h1 class="text-[clamp(2.5rem,12vw,3.75rem)] sm:text-6xl md:text-9xl mb-0 drop-shadow-2xl reveal font-longa leading-none uppercase">
                         ZOCCO GROUP
                     </h1>
 
-                    {{-- Sub-judul: md:-mt-4 menarik teks naik di laptop --}}
+                    {{-- Beri jarak agar tagline tidak bertumpuk dengan judul utama --}}
                     <p
-                        class="text-[12px] md:text-2xl -mt-1 md:-mt-4 mb-6 md:mb-8 text-gray-300 font-light tracking-[0.2em] reveal uppercase leading-none">
+                        class="text-[12px] md:text-2xl mt-4 md:mt-8 mb-6 md:mb-8 text-gray-300 font-light tracking-[0.2em] reveal uppercase leading-none">
                         GOOD FOOD MEETS GREAT COFFEE
                     </p>
 
@@ -358,22 +716,43 @@
         <div class="max-w-7xl mx-auto px-4">
             <div class="flex justify-between items-end mb-12 border-l-4 border-yellow-600 pl-6">
                 <div>
-                    <h2 class="text-4xl font-serif italic text-white">Coffee Beans</h2>
+                    <h2 class="text-3xl sm:text-4xl font-serif italic text-white">Coffee Beans</h2>
                     <p class="text-gray-500 uppercase tracking-widest text-xs mt-1">Pilihan biji kopi terbaik</p>
                 </div>
                 <a href="{{ route('products') }}"
                     class="text-yellow-600 font-semibold hover:text-yellow-500 transition-colors">Lihat Semua
                     &rarr;</a>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            <div class="grid grid-cols-2 gap-3 sm:gap-8 lg:grid-cols-4">
                 @foreach ($beans as $bean)
                     <div
-                        class="bg-slate-950 p-5 rounded-[2rem] shadow-xl border border-white/5 hover:border-yellow-600/20 transition-all reveal">
+                        class="bg-slate-950 p-3 sm:p-5 rounded-2xl sm:rounded-[2rem] shadow-xl border border-white/5 hover:border-yellow-600/20 transition-all reveal">
                         <img src="{{ asset('storage/' . $bean->image_url) }}"
-                            class="w-full h-56 object-cover rounded-2xl mb-6 shadow-lg">
-                        <h3 class="font-serif italic text-xl text-white mb-2">{{ $bean->name }}</h3>
-                        <p class="text-yellow-600 font-bold text-lg">Rp
+                            class="w-full h-32 sm:h-56 object-cover rounded-xl sm:rounded-2xl mb-3 sm:mb-6 shadow-lg">
+                        @if ($bean->category)
+                            <span class="text-[10px] font-bold uppercase tracking-widest text-yellow-500">{{ $bean->category }}</span>
+                        @endif
+                        <h3 class="font-serif italic text-base sm:text-xl text-white mb-1 sm:mb-2">{{ $bean->name }}</h3>
+                        <p class="text-yellow-600 font-bold text-sm sm:text-lg mb-3 sm:mb-4">Rp
                             {{ number_format($bean->price_250g, 0, ',', '.') }}</p>
+                        @auth
+                            <form action="{{ route('cart.add') }}" method="POST" data-cart-ajax class="flex items-center gap-1.5 sm:gap-2">
+                                @csrf
+                                <input type="hidden" name="product_type" value="bean">
+                                <input type="hidden" name="product_id" value="{{ $bean->id }}">
+                                <input type="number" name="quantity" value="1" min="1" max="99"
+                                    class="w-10 sm:w-14 text-center bg-slate-800 border border-white/10 rounded-lg py-1 sm:py-1.5 text-xs sm:text-sm text-white">
+                                <button type="submit"
+                                    class="flex-1 px-2 sm:px-3 py-2 bg-yellow-600 hover:bg-yellow-700 text-white text-[10px] sm:text-sm font-semibold rounded-lg transition shadow-md">
+                                    + Keranjang
+                                </button>
+                            </form>
+                        @else
+                            <a href="{{ route('login') }}"
+                                class="block w-full text-center px-3 py-2 bg-slate-800 text-gray-400 text-sm font-semibold rounded-lg border border-white/10">
+                                Login untuk belanja
+                            </a>
+                        @endauth
                     </div>
                 @endforeach
             </div>
@@ -385,22 +764,40 @@
         <div class="max-w-7xl mx-auto px-4">
             <div class="flex justify-between items-end mb-12 border-l-4 border-yellow-600 pl-6">
                 <div>
-                    <h2 class="text-4xl font-serif italic text-white">Merchandise</h2>
+                    <h2 class="text-3xl sm:text-4xl font-serif italic text-white">Merchandise</h2>
                     <p class="text-gray-500 uppercase tracking-widest text-xs mt-1">Koleksi eksklusif kami</p>
                 </div>
                 <a href="{{ route('products') }}"
                     class="text-yellow-600 font-semibold hover:text-yellow-500 transition-colors">Lihat Semua
                     &rarr;</a>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            <div class="grid grid-cols-2 gap-3 sm:gap-8 lg:grid-cols-4">
                 {{-- Gunakan unique('name') untuk menyaring produk dengan nama yang sama --}}
                 @foreach ($merchandises->unique('name') as $merch)
-                    <div class="bg-slate-900 p-5 rounded-[2rem] shadow-xl border border-white/5 reveal">
+                    <div class="bg-slate-900 p-3 sm:p-5 rounded-2xl sm:rounded-[2rem] shadow-xl border border-white/5 reveal">
                         <img src="{{ asset('storage/' . $merch->image_url) }}"
-                            class="w-full h-56 object-cover rounded-2xl mb-6 shadow-lg">
-                        <h3 class="font-serif italic text-xl text-white mb-2">{{ $merch->name }}</h3>
-                        <p class="text-yellow-600 font-bold text-lg">Rp
+                            class="w-full h-32 sm:h-56 object-cover rounded-xl sm:rounded-2xl mb-3 sm:mb-6 shadow-lg">
+                        <h3 class="font-serif italic text-base sm:text-xl text-white mb-1 sm:mb-2">{{ $merch->name }}</h3>
+                        <p class="text-yellow-600 font-bold text-sm sm:text-lg mb-3 sm:mb-4">Rp
                             {{ number_format($merch->price, 0, ',', '.') }}</p>
+                        @auth
+                            <form action="{{ route('cart.add') }}" method="POST" data-cart-ajax class="flex items-center gap-1.5 sm:gap-2">
+                                @csrf
+                                <input type="hidden" name="product_type" value="merch">
+                                <input type="hidden" name="product_id" value="{{ $merch->id }}">
+                                <input type="number" name="quantity" value="1" min="1" max="99"
+                                    class="w-10 sm:w-14 text-center bg-slate-800 border border-white/10 rounded-lg py-1 sm:py-1.5 text-xs sm:text-sm text-white">
+                                <button type="submit"
+                                    class="flex-1 px-2 sm:px-3 py-2 bg-yellow-600 hover:bg-yellow-700 text-white text-[10px] sm:text-sm font-semibold rounded-lg transition shadow-md">
+                                    + Keranjang
+                                </button>
+                            </form>
+                        @else
+                            <a href="{{ route('login') }}"
+                                class="block w-full text-center px-3 py-2 bg-slate-800 text-gray-400 text-sm font-semibold rounded-lg border border-white/10">
+                                Login untuk belanja
+                            </a>
+                        @endauth
                     </div>
                 @endforeach
             </div>
@@ -422,7 +819,7 @@
             </div>
 
             <div class="w-full md:w-1/2 text-center md:text-left reveal">
-                <h2 class="text-4xl font-serif italic text-white mb-6">Tentang Zocco Coffee</h2>
+                <h2 class="text-3xl sm:text-4xl font-serif italic text-white mb-6">Tentang Zocco Coffee</h2>
                 {{-- Teks tidak akan lari ke samping karena ada class 'break-words' --}}
                 <div class="mb-8 text-gray-400 leading-relaxed font-light text-lg break-words">
                     {{ $deskripsi->value ?? 'Deskripsi belum diatur' }}
@@ -446,7 +843,7 @@
             </div>
         </div>
         <div class="max-w-7xl mx-auto px-4 text-center">
-            <h2 class="text-4xl md:text-5xl font-serif italic mb-16 text-white reveal">Galeri Zocco Coffee</h2>
+            <h2 class="text-3xl sm:text-4xl md:text-5xl font-serif italic mb-12 md:mb-16 text-white reveal">Galeri Zocco Coffee</h2>
             <div class="gallery-masonry columns-1 sm:columns-2 md:columns-3 lg:columns-4 gap-6 space-y-6"
                 x-data="{ images: {{ $galleries->map(function ($item) {return ['src' => asset('storage/' . $item->image_path), 'judul' => $item->judul, 'h' => ['h-48', 'h-72', 'h-56', 'h-80'][rand(0, 3)]];}) }} }">
                 <template x-for="img in images" :key="img.src">
@@ -469,7 +866,7 @@
     <section id="contact" class="py-20 bg-slate-900 border-t border-white/5">
         <div class="max-w-4xl mx-auto px-4">
             <div class="text-center reveal">
-                <h2 class="text-4xl font-serif italic text-white mb-4">Hubungi Kami.</h2>
+                <h2 class="text-3xl sm:text-4xl font-serif italic text-white mb-4">Hubungi Kami.</h2>
                 <p class="text-gray-400 mb-8 font-light leading-relaxed max-w-2xl mx-auto">
                     Punya pertanyaan atau ingin reservasi tempat? Kami siap melayani momen spesial Anda. Silakan hubungi
                     kami melalui kontak di bawah ini.
@@ -525,6 +922,7 @@
             </div>
         </div>
     </footer>
+    @include('partials.cart-quick-access')
     <script>
         // ScrollReveal Configuration
         ScrollReveal().reveal('.reveal', {
@@ -543,6 +941,31 @@
                 bg.style.backgroundPositionY = (scrollPosition * 0.4) + 'px';
             });
         });
+
+        function previewProfileAvatar(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (loadEvent) => {
+                ['profileAvatarPreview', 'avatarUploadPreview'].forEach((id) => {
+                    const preview = document.getElementById(id);
+                    if (!preview) return;
+
+                    if (preview.tagName === 'IMG') {
+                        preview.src = loadEvent.target.result;
+                    } else {
+                        const image = document.createElement('img');
+                        image.id = id;
+                        image.src = loadEvent.target.result;
+                        image.alt = id === 'profileAvatarPreview' ? '{{ Auth::check() ? Auth::user()->name : "Foto profil" }}' : 'Preview foto profil';
+                        image.className = 'w-full h-full object-cover';
+                        preview.replaceWith(image);
+                    }
+                });
+            };
+            reader.readAsDataURL(file);
+        }
     </script>
 </body>
 

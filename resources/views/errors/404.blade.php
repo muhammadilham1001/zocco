@@ -10,6 +10,7 @@
         href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Poppins:wght@300;400;600&display=swap"
         rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{{ asset('css/responsive.css') }}">
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
         .font-serif {
@@ -35,6 +36,7 @@
             border: 1px solid rgba(255, 255, 255, 0.1);
         }
     </style>
+    @include('layouts.UserTypography')
 </head>
 
 <body class="min-h-screen flex items-center justify-center p-6">
@@ -49,7 +51,7 @@
 
             <h2 class="text-2xl font-serif text-white mb-4">Cangkir Kosong!</h2>
             <p class="text-gray-400 text-sm leading-relaxed mb-8">
-                Halaman yang Anda cari sudah habis atau mungkin tidak pernah ada di menu kami.
+                Sepertinya halaman yang dicari sudah dipindahkan atau alamatnya salah ketik. Yuk, kembali dan temukan yang Anda butuhkan.
             </p>
 
             <a href="{{ url('/dashboard') }}"
